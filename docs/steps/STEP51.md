@@ -1,0 +1,1 @@
+Studio layout, template navigation, text selector, grouped settings and viewport fitting. Chromium guest checks at 320, 390, 768 and 1366px. Real device and authenticated workflows remain unverified.

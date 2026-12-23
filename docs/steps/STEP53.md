@@ -1,0 +1,1 @@
+Five custom SVG frame designs for gallery, Konva editor and guest cards. Fixed final guest view shrink loop. All five guest preview cards measured 292 x 404 CSS px in Chromium at 390 x 844. Physical devices and hosted invitations remain unverified.

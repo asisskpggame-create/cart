@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "sizes": {
+    "cli/eyvan": 574,
+    "cli/invite": 574,
+    "src/architecture/database-tables.ts": 1106,
+    "src/architecture/specs.ts": 407,
+    "src/features/builder/InvitationStudioEditor.tsx": 2335,
+    "src/features/marketplace/LuxuryLandingAndMarketplace.tsx": 507,
+    "src/features/public-invitation/GuestExperienceView.tsx": 372,
+    "src/index.css": 1581,
+    "src/layouts/PublicInvitationLayout.tsx": 1094,
+    "src/layouts/rtl-utils.ts": 339,
+    "src/modules/audio-engine/web-audio-synth.ts": 458,
+    "src/modules/cinematic-engine/CinematicExperienceEngine.tsx": 851,
+    "src/modules/template-engine/floral-birthday-templates.ts": 441,
+    "src/modules/template-engine/minimal-emerald-templates.ts": 444,
+    "src/server/modules/invite/invite.service.ts": 1237
+  },
+  "cycles": [
+    "src/modules/template-engine/floral-birthday-templates.ts -> src/modules/template-engine/template-schema.ts",
+    "src/modules/template-engine/minimal-emerald-templates.ts -> src/modules/template-engine/template-schema.ts",
+    "src/modules/template-engine/template-catalog.ts -> src/modules/template-engine/floral-birthday-templates.ts",
+    "src/modules/template-engine/template-catalog.ts -> src/modules/template-engine/minimal-emerald-templates.ts",
+    "src/modules/template-engine/template-catalog.ts -> src/modules/template-engine/template-schema.ts",
+    "src/modules/template-engine/template-schema.ts -> src/modules/template-engine/template-catalog.ts"
+  ],
+  "boundaries": [],
+  "duplicates": {
+    "6557d72e57e55fc459516102ecc9dc33176c85f24df9c4d1b728bb927ad4dbb6": {
+      "src/modules/template-engine/TemplateSchemaRenderer.tsx": 4
+    },
+    "74e0c36c9137c73bfdb43da9b046bf538c642c0a2ab073311ab1b9cd63177c65": {
+      "src/modules/cinematic-engine/CinematicExperienceEngine.tsx": 2
+    },
+    "89fd7dcc32ed1aa85d5d820808e8579e976bd7f0227e9929f2918c713c096edc": {
+      "src/modules/cinematic-engine/CinematicExperienceEngine.tsx": 2
+    },
+    "97b760d668512ad6464ffb44c66e587d4237b72d9070e683840db4ea640818ef": {
+      "src/modules/template-engine/TemplateSchemaRenderer.tsx": 4
+    },
+    "b0b7295941af80ea578b88b8f7c73c4325b2c699dd6f88e5ad34714f5c25bc58": {
+      "src/modules/template-engine/TemplateSchemaRenderer.tsx": 4
+    },
+    "d890743f3d482cae1b347210a6170ccdcb5d66544073dca467a9ef55eb830167": {
+      "src/modules/cinematic-engine/CinematicExperienceEngine.tsx": 2
+    },
+    "dd692e02f8dea65d53023bb9fe1a97451db4924f069b1ad132a302a66b9ab982": {
+      "src/modules/cinematic-engine/CinematicExperienceEngine.tsx": 2
+    },
+    "efca72bd238c62e6e2c9416ca6316c9315888a6b46075256343959ba65182b94": {
+      "src/modules/template-engine/TemplateSchemaRenderer.tsx": 4
+    },
+    "f3787f93b03409ca3852668320b3d57620d7c97ffb6b353f701ed07bb8d9bfcb": {
+      "src/modules/cinematic-engine/CinematicExperienceEngine.tsx": 2
+    },
+    "ffa0d0cfc8a380a6735409a76d011c87a11263e3731eb9d470ab80938c7f9811": {
+      "src/modules/template-engine/template-schema.ts": 3
+    }
+  }
+}

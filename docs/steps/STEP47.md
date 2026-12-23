@@ -1,0 +1,2 @@
+# STEP47 — Infrastructure verification (partial)
+Added checksum/media archive verifier, isolated PostgreSQL restore drill and fixture tests for valid and corrupted backups. Restore drill creates a disposable database and never targets production; it requires Docker and PostgreSQL. Backup is not an atomic snapshot across database and uploads; schedule during a write-free maintenance window. No live database, payment, Firebase, media restoration or full build verified. Offline suite: 12 passed; backup fixture checks: 2 passed.

@@ -1,0 +1,1 @@
+Adjusted default type sizes, spacing and colors. Guest reading mode follows text order and detects overlapping unrotated text boxes. Manual switch retained. Chromium 360px: 5 templates x 3 languages, long text and automatic reading mode on royal in each language. Physical device and live service checks pending.

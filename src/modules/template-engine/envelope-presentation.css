@@ -1,0 +1,29 @@
+/* Existing photographed desk remains the base; each envelope style is lit differently. */
+:is(.eyvan-envelope-preview[data-envelope],.paper-scene.iv-viewer[data-style]) {
+  --eyvan-desk-light: linear-gradient(130deg,#fff3,#75583a24);
+  background-image:var(--eyvan-desk-light),url('../../assets/stationery/desk.webp');
+  background-size:cover; background-position:center;
+}
+:is(.eyvan-envelope-preview[data-envelope='MODERN_ARCH_POCKET'],.paper-scene.iv-viewer[data-style='MODERN_ARCH_POCKET']) {
+  --eyvan-desk-light:linear-gradient(135deg,#f8f8f2a6,#aeb6ba66);
+}
+:is(.eyvan-envelope-preview[data-envelope='PERSIAN_TERMEH_ARCH'],.paper-scene.iv-viewer[data-style='PERSIAN_TERMEH_ARCH']) {
+  --eyvan-desk-light:linear-gradient(130deg,#c8caba55,#445d4e60);
+}
+:is(.eyvan-envelope-preview[data-envelope='BOTANICAL_VELLUM_GATE'],.paper-scene.iv-viewer[data-style='BOTANICAL_VELLUM_GATE']) {
+  --eyvan-desk-light:linear-gradient(145deg,#fff1ed88,#c8909655);
+}
+:is(.eyvan-envelope-preview[data-envelope='SILK_RIBBON_TIE'],.paper-scene.iv-viewer[data-style='SILK_RIBBON_TIE']) {
+  --eyvan-desk-light:linear-gradient(130deg,#efdfce33,#64576074);
+}
+.paper-scene.iv-viewer[data-style] .iv-envelope {
+  box-shadow:inset 0 1px 1px #fff8,0 2px 0 var(--shade),1px 3px 4px #32190666,7px 12px 19px #32190643,20px 34px 42px #32190625;
+}
+.paper-scene.iv-viewer[data-material='linen'] .iv-envelope .iv-hinge .iv-flap:not(.lining) {
+  background-size:auto,190px;
+}
+.paper-scene.iv-viewer[data-material='linen'][data-style='BOTANICAL_VELLUM_GATE'] .iv-envelope .iv-hinge .iv-flap:not(.lining) {
+  background-size:32% auto,190px;
+}
+.paper-scene.iv-viewer[data-material='linen'] .iv-envelope .iv-hinge .lining { background-size:180px; }
+.paper-scene.iv-viewer[data-style] .iv-envelope .iv-hinge .iv-flap:not(.lining) > span { color:var(--eyvan-envelope-ink,var(--ink)); }

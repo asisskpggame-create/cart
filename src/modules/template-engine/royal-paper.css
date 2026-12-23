@@ -1,0 +1,67 @@
+/* Physical edges use existing stock/lining colors and photo grain, not new printed art.
+   All overlays are noninteractive and confined to the paper silhouettes. */
+[data-paper-pilot='royal'] .royal-paper-edge {
+  position:absolute; inset:0; pointer-events:none; z-index:2;
+}
+[data-paper-pilot='royal'] .royal-paper-edge::before,
+[data-paper-pilot='royal'] .royal-paper-edge::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+}
+[data-paper-pilot='royal'] .royal-paper-edge[data-face='pocket'] {
+  box-shadow:inset 1px 0 1px #fff5,inset -1px 0 1px #31201245,inset 0 -2px 2px #31201245;
+  --royal-fold-apex:44%;
+}
+/* The narrow bright cut edge and the occluded fold are two distinct paper layers. */
+[data-paper-pilot='royal'] .royal-paper-edge[data-face='pocket']::before {
+  clip-path:polygon(0 100%,50% var(--royal-fold-apex),100% 100%,100% 98.4%,50% calc(var(--royal-fold-apex) - 1.4%),0 98.4%);
+  background:linear-gradient(90deg,#fff8,#fff2 48%,#38261555 51%,#38261533);
+}
+[data-paper-pilot='royal'] .royal-paper-edge[data-face='pocket']::after {
+  clip-path:polygon(0 100%,50% calc(var(--royal-fold-apex) + .4%),100% 100%,100% 99.3%,50% calc(var(--royal-fold-apex) + 1.25%),0 99.3%);
+  background:linear-gradient(100deg,#38261545,#38261510 47%,#fff5 52%,#fff2);
+}
+.eyvan-envelope-preview[data-paper-pilot='royal'] .ep-closed .royal-paper-edge[data-face='pocket'] { --royal-fold-apex:49%; }
+[data-paper-pilot='royal'] .royal-paper-edge[data-face='flap'] {
+  --royal-cut:polygon(0 9%,48% 99%,50% 100%,52% 99%,100% 9%,100% 6.4%,51.7% 96.5%,50% 97.4%,48.3% 96.5%,0 6.4%);
+  --royal-bevel:polygon(0 9%,48% 99%,50% 100%,52% 99%,100% 9%,100% 8.2%,52% 98.1%,50% 99%,48% 98.1%,0 8.2%);
+}
+.eyvan-envelope-preview[data-paper-pilot='royal'] .royal-paper-edge[data-face='flap'] {
+  --royal-cut:polygon(0 3%,50% 54%,100% 3%,100% 1.5%,50% 52.3%,0 1.5%);
+  --royal-bevel:polygon(0 3%,50% 54%,100% 3%,100% 2.5%,50% 53.3%,0 2.5%);
+}
+[data-paper-pilot='royal'] .royal-paper-edge[data-face='flap']::before {
+  clip-path:var(--royal-cut);
+  background:linear-gradient(100deg,#fff9,#fff4 44%,#4b352d65 53%,#4b352d36);
+}
+[data-paper-pilot='royal'] .royal-paper-edge[data-face='flap']::after {
+  clip-path:var(--royal-bevel);
+  background:linear-gradient(90deg,#31201246,#fff8 52%,#fff5);
+}
+[data-paper-pilot='royal'] .royal-paper-edge[data-face='lining'] {
+  --royal-lining-edge:polygon(0 100%,0 91%,50% 0,100% 91%,100% 100%,99.2% 100%,99.2% 91%,50% 2%,.8% 91%,.8% 100%);
+}
+.eyvan-envelope-preview[data-paper-pilot='royal'] .royal-paper-edge[data-face='lining'] {
+  --royal-lining-edge:polygon(0 100%,50% 0,100% 100%,98.3% 100%,50% 2.6%,1.7% 100%);
+}
+[data-paper-pilot='royal'] .royal-paper-edge[data-face='lining']::before {
+  clip-path:var(--royal-lining-edge);
+  background:linear-gradient(100deg,#fff7,#fff3 40%,#3120125c 60%,#31201240);
+}
+[data-paper-pilot='royal'] .royal-paper-edge[data-face='lining']::after {
+  background:linear-gradient(to top,#24190d30,transparent 11%);
+}
+.eyvan-envelope-preview[data-paper-pilot='royal'] .ep-closed {
+  box-shadow:0 1px 0 var(--ep-shade),2px 3px 4px #39230c4d,5px 8px 12px #39230c36;
+}
+.eyvan-envelope-preview[data-paper-pilot='royal'] .ep-flap::after { display:none; }
+.paper-scene[data-paper-pilot='royal'] .iv-envelope:not([data-phase='open']) .iv-hinge .iv-flap:not(.lining) {
+  box-shadow:inset 0 1px 1px #fff9,inset 0 -19px 42px #38261224;
+}
+/* Do not recolor the original seal or an uploaded motif. Only improve contact shadow. */
+.paper-scene[data-paper-pilot='royal'] .iv-fastener .iv-seal,
+.eyvan-envelope-preview[data-paper-pilot='royal'] .ep-seal {
+  filter:drop-shadow(0 1px 1px #29160285) drop-shadow(2px 5px 5px #32160958);
+}
+.paper-scene[data-paper-pilot='royal'] .iv-envelope[data-phase='1'] .iv-fastener .iv-seal {
+  filter:drop-shadow(3px 9px 8px #32160955);
+}

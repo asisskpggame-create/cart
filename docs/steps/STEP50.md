@@ -1,0 +1,1 @@
+Homepage redesign with interactive template selection, localized card previews and per-template pricing. Browser checks at 320, 360, 390, 860 and 1366 px. STEP49 service and device checks remain open.

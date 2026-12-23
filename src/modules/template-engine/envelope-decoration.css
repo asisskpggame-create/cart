@@ -1,0 +1,61 @@
+/* Optional ornamentation shared by miniature and cinematic envelopes. */
+:is(.paper-scene,.eyvan-envelope-preview)[data-lining-pattern='diamond'] {
+  --eyvan-lining-art: repeating-linear-gradient(45deg,transparent 0 11px,#f6dfae70 11px 12px),repeating-linear-gradient(-45deg,transparent 0 11px,#f6dfae70 11px 12px);
+}
+:is(.paper-scene,.eyvan-envelope-preview)[data-lining-pattern='botanical'] {
+  --eyvan-lining-art: url('../../assets/stationery/rose.webp') top right/65% auto no-repeat;
+}
+:is(.paper-scene,.eyvan-envelope-preview)[data-lining-pattern='termeh'] {
+  --eyvan-lining-art: url('../../assets/stationery/emerald.svg') center 32%/100% auto;
+}
+:is(.paper-scene,.eyvan-envelope-preview)[data-lining-pattern='stripe'] {
+  --eyvan-lining-art: repeating-linear-gradient(90deg,#ffffff55 0 1px,transparent 1px 5px);
+}
+.paper-scene[data-lining-pattern]:not([data-lining-pattern='template']) .iv-envelope .iv-hinge .lining::after,
+.paper-scene[data-lining-pattern]:not([data-lining-pattern='template']) .eyvan-double-gate .eyvan-gate-lining::after,
+.eyvan-envelope-preview[data-lining-pattern]:not([data-lining-pattern='template']) :is(.ep-open-flap,.ep-open-gate)::after {
+  position:absolute; inset:0; content:''; pointer-events:none; display:block;
+  background:var(--eyvan-lining-art,none); border:0; opacity:1; transform:none; clip-path:none;
+}
+/* The template art is still used by default. Show corresponding art in the open swatch. */
+.eyvan-envelope-preview[data-lining-pattern='template']:not([data-shape='double']) :is(.ep-open-flap,.ep-open-gate)::after {
+  position:absolute; inset:0; content:''; pointer-events:none;
+  background: repeating-linear-gradient(45deg,transparent 0 7px,#f6dfae47 7px 8px),repeating-linear-gradient(-45deg,transparent 0 7px,#f6dfae47 7px 8px);
+}
+.eyvan-envelope-preview[data-lining-pattern='template'][data-envelope='BOTANICAL_VELLUM_GATE']:not([data-shape='double']) :is(.ep-open-flap,.ep-open-gate)::after { background:url('../../assets/stationery/rose.webp') top right/65% auto no-repeat; }
+.eyvan-envelope-preview[data-lining-pattern='template'][data-envelope='PERSIAN_TERMEH_ARCH']:not([data-shape='double']) .ep-open-flap::after { background:url('../../assets/stationery/emerald.svg') center 32%/100% auto; }
+.eyvan-envelope-preview[data-lining-pattern='template'][data-envelope='MODERN_ARCH_POCKET']:not([data-shape='double']) .ep-open-flap::after { background:repeating-linear-gradient(90deg,#ffffff33 0 1px,transparent 1px 4px); }
+.eyvan-envelope-preview[data-lining-pattern='template'][data-envelope='SILK_RIBBON_TIE']:not([data-shape='double']) .ep-open-flap::after { background:repeating-radial-gradient(circle at center bottom,#d8b576 0 1px,transparent 1px 13px); }
+
+:is(.paper-scene,.eyvan-envelope-preview) .eyvan-pocket-trim { display:none; }
+:is(.paper-scene,.eyvan-envelope-preview)[data-envelope-trim='fine'] { --eyvan-trim-line:1px solid var(--eyvan-trim-color); }
+:is(.paper-scene,.eyvan-envelope-preview)[data-envelope-trim='double'] { --eyvan-trim-line:3px double var(--eyvan-trim-color); }
+:is(.paper-scene,.eyvan-envelope-preview)[data-envelope-trim='stitched'] { --eyvan-trim-line:1px dashed var(--eyvan-trim-color); }
+:is(.paper-scene,.eyvan-envelope-preview)[data-envelope-trim]:not([data-envelope-trim='template']) .eyvan-pocket-trim,
+:is(.paper-scene,.eyvan-envelope-preview)[data-envelope-trim]:not([data-envelope-trim='template']) :is(.eyvan-gate-front,.ep-gate)::after {
+  content:''; display:block; position:absolute; inset:4%; pointer-events:none; z-index:2;
+  border:var(--eyvan-trim-line); border-radius:2px; box-sizing:border-box;
+}
+
+.paper-scene[data-ribbon-mode='none'] .iv-envelope:not([data-phase='open'])::after { display:none; }
+.eyvan-envelope-preview[data-ribbon-mode='none'] .ep-ribbon { display:none; }
+:is(.paper-scene,.eyvan-envelope-preview)[data-ribbon-custom='true'] {
+  --eyvan-ribbon-art: repeating-linear-gradient(90deg,transparent 0 2px,#ffffff09 2px 3px),linear-gradient(180deg,
+    color-mix(in srgb,var(--eyvan-ribbon-color) 75%,black),
+    color-mix(in srgb,var(--eyvan-ribbon-color) 65%,white) 28%,
+    var(--eyvan-ribbon-color) 70%,
+    color-mix(in srgb,var(--eyvan-ribbon-color) 68%,black));
+}
+.paper-scene[data-ribbon-mode='silk'] .iv-envelope:not([data-phase='open']):not([data-scene='6'])::after {
+  content:''; position:absolute; inset-inline:0; top:calc(51% - var(--eyvan-ribbon-height) / 2);
+  bottom:auto; height:var(--eyvan-ribbon-height); background:var(--eyvan-ribbon-art);
+  box-shadow:0 3px 5px #0005; z-index:22; pointer-events:none;
+}
+.paper-scene[data-ribbon-mode='silk'][data-ribbon-custom='true'] .iv-envelope .iv-ribbon {
+  top:calc(51% - var(--eyvan-ribbon-height) / 2); height:var(--eyvan-ribbon-height);
+  translate:none; background:var(--eyvan-ribbon-art); border:0; box-shadow:0 3px 5px #0005;
+}
+.eyvan-envelope-preview[data-ribbon-visible='true'][data-ribbon-custom='true'] .ep-ribbon {
+  display:block; inset:calc(51% - var(--eyvan-ribbon-height) / 2) 0 auto; height:var(--eyvan-ribbon-height);
+  z-index:3; background:var(--eyvan-ribbon-art);
+}

@@ -1,0 +1,574 @@
+#!/usr/bin/env bash
+# Eyvan server CLI (steps 1-4: core, install, service control, update, backup, rollback)
+set -euo pipefail
+
+CLI_VERSION="0.8.0"
+EYVAN_HOME="${EYVAN_HOME:-/opt/eyvan}"
+EYVAN_HOME=$(realpath -m "$EYVAN_HOME")
+ENV_FILE="$EYVAN_HOME/shared/.env.production"
+PORT=3000
+umask 077
+FAILS=0
+
+ok()   { printf '[ OK ] %s\n' "$*"; }
+warn() { printf '[WARN] %s\n' "$*"; }
+fail() { printf '[FAIL] %s\n' "$*"; FAILS=$((FAILS + 1)); }
+has()  { command -v "$1" >/dev/null 2>&1; }
+
+cmd_help() {
+  cat <<HELP
+Usage: $(basename "$0") <command>
+
+  menu            Interactive management menu
+  setup           Install Ubuntu 24.04 dependencies (root)
+  configure <domain>  Generate initial settings
+  domain <domain> <email>  Configure Nginx and TLS (root)
+  firebase <file> Install Firebase service account (root)
+  revoke-admin <email>  Remove admin role and bootstrap grant
+  storage         Show disk usage
+  prune           Remove unused old releases after confirmation
+  prune-backups <keep>  Keep newest N verified backups (confirmation required)
+  restore-check <backup-directory>  Test database restore
+  install <zip>   First-time install
+  update [zip]    Apply selected zip or newest from updates/
+  rollback [-y]   Go back to the previous version (code only)
+  backup          Back up database and uploads
+  admin <email>   Make a Google account the admin
+  start           Start services
+  stop            Stop services (data is kept)
+  restart         Stop, then start
+  acceptance [--local-only]  Run non-destructive deployment smoke checks
+  status          Containers and health
+  logs [-f]       Show logs
+  doctor          Check server requirements
+  version         Show CLI and app version
+  help            Show this help
+
+Root directory: $EYVAN_HOME (override with EYVAN_HOME)
+HELP
+}
+
+cmd_version() {
+  local app="not installed" pkg="$EYVAN_HOME/current/package.json"
+  if [[ -r "$pkg" ]]; then
+    app=$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$pkg")
+    app=${app:-unknown}
+  fi
+  printf 'CLI: %s\nApp: %s\n' "$CLI_VERSION" "$app"
+}
+
+check_docker() {
+  if ! has docker; then fail "docker is not installed"; return; fi
+  ok "docker found"
+  if docker compose version >/dev/null 2>&1; then ok "docker compose v2 found"
+  else fail "docker compose v2 is missing"; fi
+  if docker info >/dev/null 2>&1; then ok "docker daemon reachable"
+  else fail "cannot reach docker daemon (is it running? do you need sudo?)"; fi
+}
+
+check_disk() {
+  local dir="$EYVAN_HOME" free
+  while [[ ! -d "$dir" ]]; do dir=$(dirname "$dir"); done
+  free=$(df -Pk "$dir" | awk 'NR==2 {print int($4/1024/1024)}')
+  if (( free >= 5 )); then ok "free disk: ${free} GB"
+  else warn "low disk: ${free} GB free (5 GB or more recommended)"; fi
+}
+
+check_env() {
+  if [[ ! -e "$ENV_FILE" ]]; then warn "no env file yet: $ENV_FILE"; return; fi
+  if [[ ! -r "$ENV_FILE" ]]; then fail "cannot read $ENV_FILE"; return; fi
+  local key
+  for key in POSTGRES_PASSWORD APP_URL; do
+    if grep -Eq "^${key}=.+" "$ENV_FILE"; then ok "$key is set"
+    else fail "$key is empty in $ENV_FILE"; fi
+  done
+}
+
+check_port() {
+  if (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; then
+    warn "port $PORT is in use (fine if the invitation app is already running)"
+  else ok "port $PORT is free"; fi
+}
+
+cmd_doctor() {
+  local tool
+  check_docker
+  for tool in unzip curl flock python3 openssl tar sha256sum; do
+    if has "$tool"; then ok "$tool found"; else fail "$tool is not installed"; fi
+  done
+  check_disk
+  check_env
+  check_port
+  if [[ -r /etc/os-release ]]; then
+    (. /etc/os-release; printf 'OS: %s\n' "${PRETTY_NAME:-unknown}")
+  fi
+  if [[ -f "$ENV_FILE" ]]; then
+    grep -Eq '^APP_URL=https://[^[:space:]]+$' "$ENV_FILE" || fail "APP_URL must use HTTPS"
+    grep -Eq '^APP_URL=https://(invitation\.)?example\.com/?$' "$ENV_FILE" && fail "replace example APP_URL" || :
+    [[ -s "$EYVAN_HOME/shared/credentials/firebase.json" ]] || warn "Firebase credentials not configured; login may fail"
+  fi
+  if (( FAILS > 0 )); then printf '\n%d problem(s) found.\n' "$FAILS"; return 1; fi
+  printf '\nReady.\n'
+}
+
+die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
+
+# Fixed project name: every release must use the same database and upload volumes.
+export COMPOSE_PROJECT_NAME=eyvan
+
+compose() {
+  [[ -f "$EYVAN_HOME/current/compose.production.yml" ]] || die "not installed. Run: eyvan install <zip>"
+  (cd "$EYVAN_HOME/current"
+   if [[ -f .eyvan-image-tag ]]; then export EYVAN_IMAGE_TAG="$(cat .eyvan-image-tag)"; fi
+   docker compose --env-file "$ENV_FILE" -f compose.production.yml "$@")
+}
+
+healthy() {
+  local body release="${1:-}" 
+  if [[ -n "$release" && ! -f "$release/src/server/modules/health/readiness.ts" ]]; then
+    # Rollback to older releases: probe HTTP and verify SQL in the running app.
+    curl --noproxy '*' -fsS --max-time 8 "http://127.0.0.1:$PORT/api/v1/health" >/dev/null &&
+      (cd "$release" && docker compose --env-file "$ENV_FILE" -f compose.production.yml exec -T app node --input-type=module -e 'import pg from "pg"; const p=new pg.Pool({host:process.env.SQL_HOST,user:process.env.SQL_USER,password:process.env.SQL_PASSWORD,database:process.env.SQL_DB_NAME,connectionTimeoutMillis:3000}); try{await p.query("SELECT 1")}finally{await p.end()}')
+    return
+  fi
+  body=$(curl --noproxy '*' -fsS --max-time 8 "http://127.0.0.1:$PORT/api/v1/ready") || return 1
+  python3 -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d.get("success") is True and d.get("data",{}).get("database")=="ok" else 1)' <<< "$body"
+}
+ensure_healthy() { local i; for ((i=0;i<30;i++)); do healthy "${1:-}" && return 0; sleep 2; done; return 1; }
+locked() {
+  mkdir -p "$EYVAN_HOME"
+  exec 9>"$EYVAN_HOME/.operation.lock"
+  flock -n 9 || die "another Eyvan operation is running"
+  "$@"
+}
+installed() { [[ -f "$EYVAN_HOME/current/compose.production.yml" ]] || die "not installed"; }
+valid_domain() {
+  [[ "$1" =~ ^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$ && ${#1} -le 253 ]]
+}
+valid_email() { [[ "$1" =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]]; }
+env_set() {
+  local key="$1" value="$2" tmp
+  tmp=$(mktemp "$EYVAN_HOME/shared/.env.XXXXXX")
+  awk -v k="$key" -v v="$value" 'index($0,k"=")==1 {if(!seen++) print k"="v; next} {print} END{if(!seen) print k"="v}' "$ENV_FILE" > "$tmp"
+  chmod 600 "$tmp"; mv -fT "$tmp" "$ENV_FILE"
+}
+validate_env() {
+  [[ -f "$ENV_FILE" ]] || die "configuration missing"
+  grep -Eq '^POSTGRES_PASSWORD=[^[:space:]]+' "$ENV_FILE" || die "POSTGRES_PASSWORD missing"
+  local url
+  url=$(sed -n 's/^APP_URL=https:\/\///p' "$ENV_FILE")
+  valid_domain "$url" && [[ "$url" != example.com && "$url" != invitation.example.com ]] || die "set an actual HTTPS domain (no path or port)"
+  mkdir -p "$EYVAN_HOME/shared/credentials"; chmod 755 "$EYVAN_HOME/shared/credentials"
+}
+
+check_zip() {
+  has unzip || die "unzip is not installed"
+  python3 - "$1" <<'PYZIP' || die "unsafe or invalid project archive"
+import sys, zipfile, stat, pathlib
+with zipfile.ZipFile(sys.argv[1]) as z:
+    seen=set()
+    if len(z.infolist()) > 30000 or sum(i.file_size for i in z.infolist()) > 1024**3:
+        raise ValueError("archive exceeds limits")
+    for i in z.infolist():
+        p=pathlib.PurePosixPath(i.filename)
+        mode=stat.S_IFMT(i.external_attr >> 16)
+        if p.is_absolute() or ".." in p.parts or "\\" in i.filename or mode not in (0,stat.S_IFREG,stat.S_IFDIR) or str(p) in seen:
+            raise ValueError("unsafe archive entry")
+        if any(x in (".env.production","credentials","backups","node_modules",".git",".eyvan-image-tag") for x in p.parts):
+            raise ValueError("private or generated path in archive")
+        seen.add(str(p))
+    if z.testzip(): raise ValueError("CRC mismatch")
+PYZIP
+}
+
+# Unpack a zip into a new release folder; sets RELEASE and SRC.
+unpack() {
+  RELEASE="$EYVAN_HOME/releases/$(date +%Y%m%d-%H%M%S)-$$"
+  unzip -q "$1" -d "$RELEASE"
+  # The zip may contain the project directly or inside one folder.
+  SRC=$(find "$RELEASE" -maxdepth 2 -name compose.production.yml -print -quit)
+  if [[ -z "$SRC" || ! -f "$(dirname "$SRC")/scripts/deploy.sh" ]]; then
+    rm -rf -- "$RELEASE"; die "not a valid project zip: $1"
+  fi
+  SRC=$(dirname "$SRC")
+  printf "release-%s\n" "$(basename "$RELEASE")" > "$SRC/.eyvan-image-tag"
+}
+
+link_shared() {
+  if [[ -f "$EYVAN_HOME/shared/credentials/firebase.json" ]]; then
+    python3 - "$SRC/firebase-applet-config.json" "$EYVAN_HOME/shared/credentials/firebase.json" <<'PYMATCH' || die "Firebase credentials mismatch"
+import json,sys
+assert json.load(open(sys.argv[1]))["projectId"] == json.load(open(sys.argv[2]))["project_id"]
+PYMATCH
+  fi
+  ln -sfn "$ENV_FILE" "$SRC/.env.production"
+  ln -sfn "$EYVAN_HOME/shared/credentials" "$SRC/credentials"
+  ln -sfn "$EYVAN_HOME/backups" "$SRC/backups"
+}
+
+cmd_install() {
+  local zip="${1:-}" example
+  [[ -n "$zip" ]] || die "usage: eyvan install <zip>"
+  [[ -f "$zip" ]] || die "file not found: $zip"
+  [[ ! -e "$EYVAN_HOME/current" ]] || die "already installed at $EYVAN_HOME (use: eyvan update)"
+  check_zip "$zip"
+  mkdir -p "$EYVAN_HOME"/{releases,updates,shared,backups,logs}
+  unpack "$zip"
+
+  if [[ ! -f "$ENV_FILE" ]]; then
+    example="$SRC/.env.production.example"
+    [[ -f "$example" ]] || die ".env.production.example not found in zip"
+    (umask 077; cp "$example" "$ENV_FILE")
+    rm -rf -- "$RELEASE"
+    printf 'Created %s\nSet POSTGRES_PASSWORD and APP_URL, then run install again.\n' "$ENV_FILE"
+    return 0
+  fi
+  validate_env
+  check_docker
+  (( FAILS == 0 )) || die "Docker unavailable; run setup first"
+
+  link_shared
+  bash "$SRC/scripts/deploy.sh" && ensure_healthy "$SRC" || die "deploy failed; files kept in $RELEASE"
+  switch_link "$SRC" current
+  printf 'Installed. Check with: eyvan status\n'
+}
+
+cmd_update() {
+  local zip old
+  [[ -e "$EYVAN_HOME/current" ]] || die "not installed. Run: eyvan install <zip>"
+  zip="${1:-}"
+  if [[ -z "$zip" ]]; then zip=$(find "$EYVAN_HOME/updates" -maxdepth 1 -type f -name "*.zip" -printf "%T@ %p\0" | sort -zrn | { IFS= read -r -d "" result || :; printf "%s" "${result#* }"; cat >/dev/null; }); fi
+  [[ -n "$zip" ]] || die "no zip found in $EYVAN_HOME/updates"
+  check_zip "$zip"
+  old=$(readlink -f "$EYVAN_HOME/current")
+  validate_env
+  unpack "$zip"
+  link_shared
+
+  printf 'Update: %s\nBacking up first...\n' "$(basename "$zip")"
+  compose up -d --wait --wait-timeout 120 app || die "current version does not start; update cancelled"
+  cmd_backup || die "backup failed; update cancelled"
+
+  if bash "$SRC/scripts/deploy.sh" && ensure_healthy "$SRC"; then
+    switch_link "$old" previous
+    switch_link "$SRC" current
+    mkdir -p "$EYVAN_HOME/updates/applied"
+    if [[ "$(dirname "$(realpath "$zip")")" == "$EYVAN_HOME/updates" ]]; then
+      mv -- "$zip" "$EYVAN_HOME/updates/applied/" || warn "Update succeeded; could not archive ZIP"
+    fi
+    printf 'Update done.\n'
+    return 0
+  fi
+
+  printf 'Update failed. Restoring previous version...\n' >&2
+  bash "$old/scripts/deploy.sh" && ensure_healthy "$old" || die "restore also failed; check: eyvan logs"
+  die "update failed; previous code is running. Database changes were NOT reverted (backup is in $EYVAN_HOME/backups)"
+}
+
+switch_link() {
+  local tmp="$EYVAN_HOME/.$2.$$"
+  ln -s "$1" "$tmp"; mv -fT "$tmp" "$EYVAN_HOME/$2"
+}
+cmd_backup() {
+  local dir
+  compose up -d --wait --wait-timeout 120 app || die "services do not start; no backup made"
+  local result
+  result=$(bash "$EYVAN_HOME/current/scripts/backup.sh") || die "backup failed"
+  dir="${result##*Backup: }"
+  [[ "$dir" == backups/* && "$dir" != *$'\n'* ]] || die "unexpected backup output"
+  dir="$EYVAN_HOME/current/$dir"
+  [[ -d "$dir" ]] || die "backup directory missing"
+  bash "$EYVAN_HOME/current/scripts/verify-backup.sh" "$dir" || die "backup verification failed: $dir"
+  ok "saved in $(realpath "$dir")"
+}
+
+cmd_rollback() {
+  local old new answer=""
+  [[ -e "$EYVAN_HOME/previous" ]] || die "no previous version to roll back to"
+  old=$(readlink -f "$EYVAN_HOME/current")
+  new=$(readlink -f "$EYVAN_HOME/previous")
+  if [[ "${1:-}" != "-y" ]]; then
+    printf 'Roll back the code to %s? The database is NOT reverted. [y/N] ' "$new"
+    read -r answer || true
+    [[ "$answer" == [yY] ]] || die "cancelled"
+  fi
+  cmd_backup
+  if bash "$new/scripts/deploy.sh" && ensure_healthy "$new"; then
+    switch_link "$new" current
+    switch_link "$old" previous
+    printf 'Rolled back.\n'
+    return 0
+  fi
+  printf 'Rollback failed. Restoring current version...\n' >&2
+  bash "$old/scripts/deploy.sh" && ensure_healthy "$old" || die "restore also failed; check: eyvan logs"
+  die "rollback failed; current version is still running"
+}
+
+cmd_admin() {
+  local email="${1:-}"
+  valid_email "$email" || die "usage: eyvan admin <email>"
+  [[ -f "$ENV_FILE" ]] || die "not installed. Run: eyvan install <zip>"
+  grep -q 'ADMIN_EMAIL' "$EYVAN_HOME/current/compose.production.yml" || die "app is too old. Run: eyvan update"
+  env_set ADMIN_EMAIL "$email"
+  compose up -d --wait --wait-timeout 120 app
+  printf 'Admin set: %s. Sign in with Google, then refresh the page.\n' "$email"
+}
+
+cmd_start() { compose up -d --wait --wait-timeout 120 app; ensure_healthy "$EYVAN_HOME/current" || die "application/database not ready"; printf 'Started.\n'; }
+cmd_stop()  { compose stop; printf 'Stopped.\n'; }
+cmd_restart() { cmd_stop; cmd_start; }
+
+cmd_status() {
+  cmd_version
+  compose ps
+  if healthy "$EYVAN_HOME/current"; then ok "application and database readiness passed"; else fail "health check failed on port $PORT"; return 1; fi
+}
+
+cmd_logs() { compose logs --tail 100 "$@"; }
+cmd_acceptance() {
+  installed
+  [[ -f "$EYVAN_HOME/current/scripts/acceptance.sh" ]] || die "update app to STEP 60 first"
+  bash "$EYVAN_HOME/current/scripts/acceptance.sh" "$@"
+}
+
+cmd_configure() {
+  local domain="${1:-}"
+  valid_domain "$domain" || die "usage: eyvan configure <domain>"
+  mkdir -p "$EYVAN_HOME"/{shared,updates,releases,backups,logs}
+  if [[ ! -f "$ENV_FILE" ]]; then
+    printf 'POSTGRES_PASSWORD=%s\nAPP_URL=https://%s\nPAYMENT_GATEWAY_PROVIDER=mock\nPAYMENT_SANDBOX_MODE=true\nADMIN_EMAIL=\n' "$(openssl rand -hex 32)" "$domain" > "$ENV_FILE"
+  else
+    [[ ! -e "$EYVAN_HOME/current" ]] || die "already installed; use domain command to change domain"
+    env_set APP_URL "https://$domain"
+  fi
+  chmod 600 "$ENV_FILE"; validate_env
+  ok "configuration saved; payment remains disabled until configured"
+}
+cmd_setup() {
+  [[ $EUID -eq 0 ]] || die "run setup with sudo"
+  . /etc/os-release
+  [[ "$ID" == ubuntu && "$VERSION_ID" == 24.04 ]] || die "automatic setup targets Ubuntu 24.04 only"
+  apt-get update
+  apt-get install -y unzip curl python3 openssl util-linux nginx certbot python3-certbot-nginx
+  if ! has docker; then apt-get install -y docker.io; fi
+  if ! docker compose version >/dev/null 2>&1; then apt-get install -y docker-compose-v2; fi
+  systemctl enable --now docker
+  cmd_doctor
+}
+cmd_firebase() {
+  local src="${1:-}" project
+  [[ $EUID -eq 0 ]] || die "run firebase with sudo"
+  [[ -f "$src" ]] || die "usage: eyvan firebase <service-account.json>"
+  [[ -f "$ENV_FILE" ]] || die "configure first"
+  project=$(python3 - "$src" <<'PYKEY'
+import json,sys
+d=json.load(open(sys.argv[1]))
+assert d.get("type") == "service_account" and all(d.get(k) for k in ("project_id","client_email","private_key"))
+print(d["project_id"])
+PYKEY
+) || die "invalid service account"
+  local expected
+  if [[ -f "$EYVAN_HOME/current/firebase-applet-config.json" ]]; then
+    expected=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["projectId"])' "$EYVAN_HOME/current/firebase-applet-config.json")
+    [[ "$project" == "$expected" ]] || die "credential project does not match app project"
+  fi
+  mkdir -p "$EYVAN_HOME/shared/credentials"; chmod 755 "$EYVAN_HOME/shared/credentials"
+  install -m 400 -o 1001 -g 1001 "$src" "$EYVAN_HOME/shared/credentials/firebase.json"
+  if [[ -e "$EYVAN_HOME/current" ]]; then installed; grep -q GOOGLE_APPLICATION_CREDENTIALS "$EYVAN_HOME/current/compose.production.yml" || die "credentials saved; update the app to Step 59 to activate"; compose up -d --force-recreate --wait --wait-timeout 120 app; fi
+  ok "credentials installed; verify login on the real domain"
+}
+cmd_domain() {
+  local domain="${1:-}" email="${2:-}" target=/etc/nginx/sites-available/eyvan candidate
+  [[ $EUID -eq 0 ]] || die "run domain with sudo"
+  valid_domain "$domain" && valid_email "$email" || die "usage: eyvan domain <domain> <tls-email>"
+  installed; has nginx && has certbot || die "run setup first"
+  [[ ! -e "$target" && ! -L "$target" && ! -e /etc/nginx/sites-enabled/eyvan && ! -L /etc/nginx/sites-enabled/eyvan ]] || die "Eyvan Nginx site already exists; edit existing configuration manually"
+  if nginx -T 2>/dev/null | awk -v d="$domain" '$1=="server_name" {for(i=2;i<=NF;i++){gsub(/;/,"",$i);if(tolower($i)==tolower(d)) found=1}} END{exit !found}'; then
+    die "domain already configured in Nginx; use existing site manually"
+  fi
+  candidate=$(mktemp)
+  cat > "$candidate" <<NGINX
+server {
+    listen 80;
+    server_name $domain;
+    client_max_body_size 21M;
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-For \$remote_addr;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_set_header X-Real-IP \$remote_addr;
+    }
+}
+NGINX
+  install -m 644 "$candidate" "$target"; rm -f "$candidate"
+  ln -s "$target" /etc/nginx/sites-enabled/eyvan
+  if ! nginx -t || ! systemctl reload nginx; then
+    rm -f /etc/nginx/sites-enabled/eyvan "$target"; die "Nginx configuration failed"
+  fi
+  if ! certbot --nginx --non-interactive --agree-tos --redirect -m "$email" -d "$domain"; then
+    rm -f /etc/nginx/sites-enabled/eyvan "$target"
+    nginx -t && systemctl reload nginx || :
+    die "TLS failed; removed new Eyvan site. Check DNS/firewall and retry domain command."
+  fi
+  env_set APP_URL "https://$domain"
+  env_set TRUST_PROXY_HOPS 1
+  compose up -d --wait --wait-timeout 120 app
+  ok "HTTPS configured; add domain to Firebase Authorized Domains"
+}
+cmd_revoke_admin() {
+  local email="${1:-}" configured answer
+  valid_email "$email" || die "usage: eyvan revoke-admin <email>"
+  installed
+  printf 'Revoke admin privileges for %s? [y/N] ' "$email"; read -r answer || :
+  [[ "$answer" == [yY] ]] || die "cancelled"
+  configured=$(sed -n 's/^ADMIN_EMAIL=//p' "$ENV_FILE")
+  compose stop app
+  if [[ "${configured,,}" == "${email,,}" ]]; then env_set ADMIN_EMAIL ""; fi
+  if ! compose exec -T postgres psql -U eyvan -d eyvan -v ON_ERROR_STOP=1 -v "email=$email" <<'SQL'
+UPDATE users SET role='USER' WHERE lower(email)=lower(:'email') AND role IN ('ADMIN','SUPER_ADMIN');
+SQL
+  then compose up -d --wait --wait-timeout 120 app || :; die "database update failed; check bootstrap configuration"; fi
+  cmd_start
+  ok "admin privileges revoked"
+}
+cmd_storage() {
+  df -h "$EYVAN_HOME"
+  du -sh "$EYVAN_HOME"/{releases,updates,backups,shared} 2>/dev/null || :
+}
+cmd_prune() {
+  local dir active previous answer
+  installed
+  active=$(readlink -f "$EYVAN_HOME/current"); previous=$(readlink -f "$EYVAN_HOME/previous" || :)
+  printf 'Remove unused releases older than 30 days? Backups and Docker volumes are NEVER removed. [y/N] '
+  read -r answer || :; [[ "$answer" == [yY] ]] || die "cancelled"
+  while IFS= read -r -d '' dir; do
+    [[ "$active" == "$dir" || "$active" == "$dir/"* || "$previous" == "$dir" || "$previous" == "$dir/"* ]] && continue
+    rm -rf -- "$dir"; ok "removed $dir"
+  done < <(find "$EYVAN_HOME/releases" -mindepth 1 -maxdepth 1 -type d -mtime +30 -print0)
+}
+cmd_prune_backups() {
+  local keep="${1:-}" item dir answer count=0
+  [[ "$keep" =~ ^[1-9][0-9]?$ ]] || die "usage: eyvan prune-backups <keep, 1-99>"
+  installed
+  printf 'Delete older verified backups, keep newest %s? Keep an off-server copy first. [y/N] ' "$keep"
+  read -r answer || :; [[ "$answer" == [yY] ]] || die "cancelled"
+  while IFS= read -r -d '' item; do
+    dir="${item#* }"
+    [[ "$(basename "$dir")" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9]+$ ]] || continue
+    if ! bash "$EYVAN_HOME/current/scripts/verify-backup.sh" "$dir" >/dev/null 2>&1; then
+      warn "kept unverified backup: $dir"; continue
+    fi
+    count=$((count+1))
+    if (( count > keep )); then rm -rf -- "$dir"; ok "removed $dir"; fi
+  done < <(find "$EYVAN_HOME/backups" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\0' | sort -zrn)
+}
+cmd_restore_check() {
+  installed
+  [[ -d "${1:-}" ]] || die "usage: eyvan restore-check <backup-directory>"
+  bash "$EYVAN_HOME/current/scripts/restore-drill.sh" "$1"
+}
+menu_run() {
+  local rc=0
+  printf '\n--- %s ---\n' "$1"
+  "$0" "$@" || rc=$?
+  if ((rc)); then warn "Operation failed (exit $rc). See output above; menu remains available."; else ok "Operation completed"; fi
+}
+menu_confirm() { local answer; printf '%s [y/N] ' "$1"; read -r answer && [[ "$answer" == [yY] ]]; }
+menu_zip() {
+  local mode="$1" choice path item
+  local -a files=()
+  while IFS= read -r -d '' item; do files+=("${item#* }"); done < <(find "$EYVAN_HOME/updates" -maxdepth 1 -type f -name '*.zip' -printf '%T@ %p\0' 2>/dev/null | sort -zrn)
+  printf '\nZIP packages (newest first)\n'
+  for i in "${!files[@]}"; do printf '  %d) %q\n' "$((i+1))" "${files[i]}"; done
+  printf '  p) Enter ZIP path\n  0) Back\n> '
+  read -r choice || return 0
+  case "$choice" in 0) return 0;; p) read -rp 'ZIP path: ' path || return 0;; *)
+    if [[ "$choice" =~ ^[1-9][0-9]{0,5}$ ]] && ((choice <= ${#files[@]})); then path=${files[choice-1]}; else warn 'Invalid selection'; return 0; fi;; esac
+  [[ -f "$path" ]] || { warn 'ZIP not found'; return 0; }
+  menu_confirm "$mode selected package?" || return 0
+  menu_run "$mode" "$path"
+}
+menu_dashboard() {
+  local disk_dir="$EYVAN_HOME" app='Not installed' db='Unknown' release='-' domain='Not configured' disk='Unknown' tls='Not checked' docker_state='Unavailable' count=0
+  while [[ ! -d "$disk_dir" ]]; do disk_dir=$(dirname "$disk_dir"); done
+  disk=$(df -Ph "$disk_dir" | awk 'NR==2 {print $4 " free / " $2 " total"}') || disk=Unknown
+  if [[ -f "$ENV_FILE" ]]; then domain=$(sed -n 's/^APP_URL=//p' "$ENV_FILE" | head -1); fi
+  if has docker && timeout 4 docker info >/dev/null 2>&1; then docker_state=Reachable; fi
+  if [[ -f "$EYVAN_HOME/current/compose.production.yml" ]]; then
+    release=$(basename "$(readlink -f "$EYVAN_HOME/current")")
+    app='Readiness failed'; if healthy "$EYVAN_HOME/current" 2>/dev/null; then app=Ready; db=OK; fi
+  fi
+  if [[ "$domain" =~ ^https://[A-Za-z0-9.-]+$ ]] && has curl; then
+    if curl --noproxy '*' -fsS --max-time 3 --resolve "${domain#https://}:443:127.0.0.1" "$domain/api/v1/health" >/dev/null 2>&1; then tls='Local HTTPS OK'; else tls='Local HTTPS unverified'; fi
+  fi
+  if [[ -d "$EYVAN_HOME/updates" ]]; then count=$(find "$EYVAN_HOME/updates" -maxdepth 1 -type f -name '*.zip' -printf '.\n' | wc -l); fi
+  printf '\n==================================================\n INVITATION SERVER  |  CLI %s\n==================================================\n App: %-22s DB: %s\n Docker: %s\n Release: %s\n Disk: %s\n Domain: %s\n TLS: %s\n Pending ZIPs: %s\n--------------------------------------------------\n' "$CLI_VERSION" "$app" "$db" "$docker_state" "$release" "$disk" "$domain" "$tls" "$count"
+}
+menu_group() {
+  local group="$1" choice a b
+  while :; do
+    case "$group" in
+      1) printf '\nINSTALLATION & UPDATES\n  1) Setup Ubuntu\n  2) Configure domain\n  3) Install ZIP\n  4) Update ZIP\n  5) Rollback code\n';;
+      2) printf '\nSERVICE MANAGEMENT\n  1) Status\n  2) Start\n  3) Stop\n  4) Restart\n';;
+      3) printf '\nDOMAIN & SSL\n  1) Configure Nginx + TLS\n';;
+      4) printf '\nBACKUP & RESTORE\n  1) Backup now\n  2) Restore check\n  3) Prune verified backups\n';;
+      5) printf '\nDATABASE & STORAGE\n  1) Disk usage\n  2) Prune old releases\n';;
+      6) printf '\nUSERS & SECURITY\n  1) Grant admin\n  2) Revoke admin\n  3) Firebase credentials\n';;
+      7) printf '\nLOGS & DIAGNOSTICS\n  1) Recent logs\n  2) Follow logs\n  3) Doctor\n  4) Acceptance (full)\n  5) Acceptance (local only)\n';;
+      8) printf '\nSERVER MAINTENANCE\n  1) Version\n  2) Help\n  3) Disk usage\n';;
+    esac
+    printf '  0) Back\n> '; read -r choice || return 0
+    case "$group:$choice" in
+      *:0) return 0;;
+      1:1) menu_confirm 'Install system dependencies?' && menu_run setup;;
+      1:2) read -rp 'Domain: ' a || return 0; menu_run configure "$a";;
+      1:3) menu_zip install;; 1:4) menu_zip update;; 1:5) menu_run rollback;;
+      2:1) menu_run status;; 2:2) menu_run start;; 2:3) menu_confirm 'Stop services?' && menu_run stop;; 2:4) menu_confirm 'Restart services?' && menu_run restart;;
+      3:1) read -rp 'Domain: ' a || return 0; read -rp 'TLS email: ' b || return 0; menu_confirm 'Configure Nginx and TLS?' && menu_run domain "$a" "$b";;
+      4:1) menu_run backup;; 4:2) read -rp 'Backup directory: ' a || return 0; menu_run restore-check "$a";; 4:3) read -rp 'Verified backups to keep (1-99): ' a || return 0; menu_run prune-backups "$a";;
+      5:1|8:3) menu_run storage;; 5:2) menu_run prune;;
+      6:1|6:2) read -rp 'Admin email: ' a || return 0; if [[ "$choice" == 1 ]]; then menu_confirm 'Grant admin privileges?' && menu_run admin "$a"; else menu_run revoke-admin "$a"; fi;;
+      6:3) read -rp 'Service account JSON path: ' a || return 0; menu_confirm 'Install credentials?' && menu_run firebase "$a";;
+      7:1) menu_run logs;; 7:2) menu_run logs -f;; 7:3) menu_run doctor;; 7:4) menu_run acceptance;; 7:5) menu_run acceptance --local-only;;
+      8:1) menu_run version;; 8:2) menu_run help;; *) warn 'Invalid option';;
+    esac || :
+  done
+}
+cmd_menu() {
+  local choice
+  while :; do
+    menu_dashboard
+    printf '  1) Installation & Updates\n  2) Service Management\n  3) Domain & SSL\n  4) Backup & Restore\n  5) Database & Storage\n  6) Users & Security\n  7) Logs & Diagnostics\n  8) Server Maintenance\n  0) Exit\n> '
+    read -r choice || return 0
+    case "$choice" in 0) return 0;; [1-8]) menu_group "$choice";; *) warn 'Invalid option';; esac
+  done
+}
+case "${1:-menu}" in
+  menu) cmd_menu ;;
+  setup) locked cmd_setup ;;
+  configure) locked cmd_configure "${2:-}" ;;
+  domain) locked cmd_domain "${2:-}" "${3:-}" ;;
+  firebase) locked cmd_firebase "${2:-}" ;;
+  revoke-admin) locked cmd_revoke_admin "${2:-}" ;;
+  storage) cmd_storage ;;
+  prune) locked cmd_prune ;;
+  prune-backups) locked cmd_prune_backups "${2:-}" ;;
+  restore-check) locked cmd_restore_check "${2:-}" ;;
+  install) locked cmd_install "${2:-}" ;;
+  update) locked cmd_update "${2:-}" ;;
+  backup) locked cmd_backup ;;
+  rollback) locked cmd_rollback "${2:-}" ;;
+  admin) locked cmd_admin "${2:-}" ;;
+  start) locked cmd_start ;;
+  stop) locked cmd_stop ;;
+  restart) locked cmd_restart ;;
+  acceptance) shift; locked cmd_acceptance "$@" ;;
+  status) cmd_status ;;
+  logs) shift; cmd_logs "$@" ;;
+  doctor) cmd_doctor ;;
+  version) cmd_version ;;
+  help|-h|--help) cmd_help ;;
+  *) printf 'Unknown command: %s\n' "$1" >&2; exit 2 ;;
+esac

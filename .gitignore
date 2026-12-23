@@ -1,0 +1,16 @@
+node_modules/
+build/
+dist/
+coverage/
+.playwright-cli/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+backups/
+
+!.env.production.example
+uploads/
+
+credentials/

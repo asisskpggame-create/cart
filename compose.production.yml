@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: eyvan
+      POSTGRES_DB: eyvan
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -U, eyvan, -d, eyvan]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  migrate:
+    image: eyvan:${EYVAN_IMAGE_TAG:-step60}
+    build:
+      context: .
+      target: production
+    environment: &sql
+      SQL_HOST: postgres
+      SQL_DB_NAME: eyvan
+      SQL_USER: eyvan
+      SQL_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      SQL_ADMIN_USER: eyvan
+      SQL_ADMIN_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    command: [npm, run, db:migrate]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  app:
+    image: eyvan:${EYVAN_IMAGE_TAG:-step60}
+    restart: unless-stopped
+    init: true
+    environment:
+      <<: *sql
+      NODE_ENV: production
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/eyvan-auth/firebase.json
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      APP_URL: ${APP_URL:?Set HTTPS APP_URL}
+      PAYMENT_GATEWAY_PROVIDER: ${PAYMENT_GATEWAY_PROVIDER:-mock}
+      PAYMENT_SANDBOX_MODE: ${PAYMENT_SANDBOX_MODE:-true}
+      ZARINPAL_MERCHANT_ID: ${ZARINPAL_MERCHANT_ID:-}
+      MEDIA_USER_QUOTA_BYTES: ${MEDIA_USER_QUOTA_BYTES:-104857600}
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - uploads:/app/uploads
+      - ./credentials:/run/eyvan-auth:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, "8", "http://127.0.0.1:3000/api/v1/ready"]
+      interval: 15s
+      timeout: 10s
+      start_period: 30s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  pgdata:
+  uploads:

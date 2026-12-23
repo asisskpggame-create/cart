@@ -1,0 +1,2 @@
+# STEP44 — Partial responsive fixes
+Shared mobile toolbar and sheet geometry, safe-area padding, 16px form controls to reduce iOS focus zoom, larger layer lock targets with accessible names. Desktop breakpoint unchanged. Offline suite: 11 passed. TSX transpile diagnostics: 0. npm registry DNS failed; full build and real application browser/device tests not performed. No claim of visual acceptance. Next: STEP45 media privacy and security.

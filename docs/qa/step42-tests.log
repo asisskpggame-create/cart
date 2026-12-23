@@ -1,0 +1,76 @@
+
+> eyvan-invitation-platform@0.4.0 test:offline
+> node --experimental-strip-types --test src/routes.test.ts src/design-tokens.test.ts src/server/modules/payments/gateway.test.ts src/server/modules/invite/media-owner.test.ts
+
+TAP version 13
+# (node:14041) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: brand colors are defined once, as design tokens in index.css
+ok 1 - brand colors are defined once, as design tokens in index.css
+  ---
+  duration_ms: 12.008304
+  type: 'test'
+  ...
+# Subtest: components use token utilities (bg-gold) instead of raw brand hex (bg-[\#C5A059])
+ok 2 - components use token utilities (bg-gold) instead of raw brand hex (bg-[\#C5A059])
+  ---
+  duration_ms: 38.872406
+  type: 'test'
+  ...
+# (node:14042) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: matchRoute
+ok 3 - matchRoute
+  ---
+  duration_ms: 4.5639
+  type: 'test'
+  ...
+# (node:14053) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: media quota, ownership, missing files and concurrent writes
+ok 4 - media quota, ownership, missing files and concurrent writes
+  ---
+  duration_ms: 396.944582
+  type: 'test'
+  ...
+# (node:14079) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: authority format
+ok 5 - authority format
+  ---
+  duration_ms: 1.14824
+  type: 'test'
+  ...
+# Subtest: request converts toman to rial
+ok 6 - request converts toman to rial
+  ---
+  duration_ms: 227.590177
+  type: 'test'
+  ...
+# Subtest: verification accepts successful and previously verified payment
+ok 7 - verification accepts successful and previously verified payment
+  ---
+  duration_ms: 3.766406
+  type: 'test'
+  ...
+# Subtest: rejects invalid payment and failed verification
+ok 8 - rejects invalid payment and failed verification
+  ---
+  duration_ms: 28.780634
+  type: 'test'
+  ...
+# Subtest: rejects unsafe numeric reference IDs
+ok 9 - rejects unsafe numeric reference IDs
+  ---
+  duration_ms: 2.524755
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2565.104715

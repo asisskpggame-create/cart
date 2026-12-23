@@ -1,0 +1,75 @@
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: @typescript-eslint/eslint-plugin@8.76.0
+npm warn Found: typescript@7.1.2
+npm warn node_modules/typescript
+npm warn   dev typescript@"^7.0.2" from the root project
+npm warn   1 more (ts-api-utils)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer typescript@">=4.8.4 <6.1.0" from typescript-eslint@8.76.0
+npm warn node_modules/typescript-eslint
+npm warn   dev typescript-eslint@"^8.72.1" from the root project
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: @typescript-eslint/eslint-plugin@8.76.0
+npm warn Found: peer typescript@">=4.8.4 <6.1.0" from @typescript-eslint/eslint-plugin@8.76.0
+npm warn node_modules/@typescript-eslint/eslint-plugin
+npm warn   @typescript-eslint/eslint-plugin@"8.76.0" from typescript-eslint@8.76.0
+npm warn   node_modules/typescript-eslint
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer typescript@">=4.8.4 <6.1.0" from @typescript-eslint/eslint-plugin@8.76.0
+npm warn node_modules/@typescript-eslint/eslint-plugin
+npm warn   @typescript-eslint/eslint-plugin@"8.76.0" from typescript-eslint@8.76.0
+npm warn   node_modules/typescript-eslint
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: vite@8.4.5
+npm warn Found: esbuild@0.25.12
+npm warn node_modules/esbuild
+npm warn   dev esbuild@"^0.25.0" from the root project
+npm warn   1 more (drizzle-kit)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peerOptional esbuild@"^0.27.0 || ^0.28.0" from vite@8.4.5
+npm warn node_modules/vite
+npm warn   vite@"^8.3.0" from the root project
+npm warn   2 more (@tailwindcss/vite, @vitejs/plugin-react)
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: vite@8.4.5
+npm warn Found: esbuild@0.25.12
+npm warn node_modules/esbuild
+npm warn   dev esbuild@"^0.25.0" from the root project
+npm warn   1 more (drizzle-kit)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peerOptional esbuild@"^0.27.0 || ^0.28.0" from vite@8.4.5
+npm warn node_modules/vite
+npm warn   vite@"^8.3.0" from the root project
+npm warn   2 more (@tailwindcss/vite, @vitejs/plugin-react)
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: vite@8.4.5
+npm warn Found: esbuild@0.25.12
+npm warn node_modules/esbuild
+npm warn   dev esbuild@"^0.25.0" from the root project
+npm warn   1 more (drizzle-kit)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peerOptional esbuild@"^0.27.0 || ^0.28.0" from vite@8.4.5
+npm warn node_modules/vite
+npm warn   vite@"^8.3.0" from the root project
+npm warn   2 more (@tailwindcss/vite, @vitejs/plugin-react)
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: vite@8.4.5
+npm warn Found: esbuild@undefined
+npm warn node_modules/esbuild
+npm warn   dev esbuild@"^0.25.0" from the root project
+npm warn
+npm warn Could not resolve dependency:
+npm warn peerOptional esbuild@"^0.27.0 || ^0.28.0" from vite@8.4.5
+npm warn node_modules/vite
+npm warn   vite@"^8.3.0" from the root project
+npm warn   2 more (@tailwindcss/vite, @vitejs/plugin-react)
+npm error code EAI_AGAIN
+npm error syscall getaddrinfo
+npm error errno EAI_AGAIN
+npm error request to https://registry.npmjs.org/typescript failed, reason: getaddrinfo EAI_AGAIN registry.npmjs.org
+npm error A complete log of this run can be found in: /home/oai/.npm/_logs/2026-12-21T14_09_43_301Z-debug-0.log

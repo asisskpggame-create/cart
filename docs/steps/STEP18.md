@@ -1,0 +1,2 @@
+# STEP18 — initial realism pass
+Reduced metallic wax appearance, removed technical scene labels and placeholder overlay copy, added procedural stationery texture and contact shadows, improved keyboard access and WebGL fallback, and reduced visual chrome. Existing engines retained. No photographic assets or recorded sound added. Browser rendering, full build, physical scene redesign and audio quality validation remain pending. The motion preset is constrained to non-overshooting easing. Syntax checks only.

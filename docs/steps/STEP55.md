@@ -1,0 +1,1 @@
+Host dashboard with authenticated project list and replies. Deploy frontend and API together. No schema migration. Owner filtering tested using PGlite and mocked identity. Chromium UI tests used a separate fixture at 320 and 1366 px. Live Firebase and hosted PostgreSQL remain unverified.

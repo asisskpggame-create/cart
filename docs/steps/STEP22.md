@@ -1,0 +1,2 @@
+# STEP22 — print finish pass (partial)
+Five existing border styles now have distinct restrained print treatments in the shared DOM renderer. Removed duplicate outer rings and oversized corner diamonds, replaced locked divider glyphs with a drawn rule, removed decorative image borders, and disabled letter spacing for connected Arabic/Persian script. No schema or engine changes. Procedural finishes only; real photographic assets, Konva parity, full build and browser visual acceptance remain open. TypeScript transpile syntax check passed.

@@ -1,0 +1,2 @@
+# STEP33 partial
+Per-account upload quota defaults to 100 MiB, configurable via MEDIA_USER_QUOTA_BYTES. Concurrent uploads are serialized per account within one server process. Existing owner-tagged media count toward quota. Legacy unowned files do not count. Shared multi-process quota and private media delivery remain unresolved. HTTP 413 and 429 messages are localized in studio. Standalone Node test passed for quota concurrency, ownership and account isolation. Full build and database/browser tests not rerun in this environment.

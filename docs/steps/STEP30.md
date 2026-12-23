@@ -1,0 +1,2 @@
+# STEP30 (partial)
+Connected authenticated project restoration to studio, validating stored elements, audio and opening settings. Persist locale in canvas state. Block saves on restoration failure and expose retry. Avoid marking newer edits saved when a previous request completes. Syntax transpilation only; no runtime validation. Remaining: prevent editing during restore, account-switch isolation, media ownership, payment and full integration QA.

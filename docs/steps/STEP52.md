@@ -1,0 +1,1 @@
+Envelope folds, lighting, wax profile and template monogram. Chromium guest preview tested with software WebGL and fallback on the royal wedding template. Physical GPU and device checks pending.

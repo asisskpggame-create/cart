@@ -1,0 +1,1581 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+@theme {
+  /* Design tokens — brand palette. Use utilities (bg-gold, text-ink, border-parchment/40),
+     never raw hex in className. Documented in docs/DESIGN-SYSTEM.md. */
+  --color-gold: #c5a059;
+  --color-ink: #1c1b1a;
+  --color-paper: #faf7f2;
+  --color-parchment: #eae3d5;
+  --color-forest: #1e4d3b;
+
+  --font-sans:
+    'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    direction: rtl;
+    text-align: right;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    direction: rtl;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.font-vazirmatn {
+  font-family: var(--font-sans);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ceremonial ornamental border helper for PublicInvitationLayout */
+.ceremonial-double-border {
+  box-shadow:
+    inset 0 0 0 1px rgba(180, 83, 9, 0.22),
+    inset 0 0 0 6px rgba(255, 251, 235, 0.85),
+    inset 0 0 0 7px rgba(180, 83, 9, 0.14);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* STEP18: stationery surfaces; procedural texture, no remote assets. */
+.iv-envelope,
+.iv-paper,
+.iv-flap,
+.iv-printed-card {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.085'/%3E%3C/svg%3E");
+}
+.iv-envelope {
+  background-color: #ded2bf;
+  perspective: 1000px;
+  box-shadow:
+    0 24px 42px #0005,
+    inset 0 0 0 1px #8e775344;
+}
+.iv-flap {
+  background-color: #cdbda4;
+  filter: drop-shadow(0 2px 2px #4d392f55);
+}
+.iv-paper {
+  background-color: #faf7ef;
+  box-shadow:
+    0 3px 12px #493b3026,
+    inset 0 0 0 1px #aa927344;
+}
+.iv-printed-card {
+  box-shadow: 0 12px 30px #20170e30;
+}
+.iv-vellum {
+  background: rgba(248, 244, 232, 0.72);
+  backdrop-filter: blur(1px);
+  box-shadow: 0 2px 8px #0002;
+}
+.iv-ribbon {
+  background: linear-gradient(180deg, #66313a, #96515b 42%, #71313d 80%, #542831);
+  box-shadow: 0 3px 6px #0003;
+}
+.iv-seal:empty::before {
+  content: '';
+  width: 72px;
+  height: 72px;
+  border-radius: 46% 52% 47% 50%;
+  background: radial-gradient(circle at 35% 25%, #bd9260, #8d603b 65%, #694328);
+  box-shadow:
+    0 4px 8px #0004,
+    inset 0 0 0 5px #ad8056;
+}
+
+/* STEP22 — restrained print finishes, scoped to template previews. */
+.iv-stationery {
+  border-radius: 1px;
+  box-shadow:
+    0 1px 2px #20170e30,
+    0 9px 24px #20170e24;
+}
+.iv-stationery-frame {
+  border: 1px solid currentColor;
+}
+.iv-stationery[data-finish='DOUBLE_GOLD'] .iv-stationery-frame::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid currentColor;
+  opacity: 0.65;
+  pointer-events: none;
+}
+.iv-stationery[data-finish='MINIMAL_HAIRLINE'] .iv-stationery-frame {
+  border-width: 0.75px;
+  opacity: 0.65;
+}
+.iv-stationery[data-finish='PERSIAN_ARCH'] .iv-stationery-frame {
+  border-radius: 48% 48% 0 0 / 23% 23% 0 0;
+  border-width: 1.5px;
+}
+.iv-stationery[data-finish='PERSIAN_ARCH'] .iv-stationery-frame::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid currentColor;
+  border-radius: inherit;
+  opacity: 0.5;
+}
+.iv-stationery[data-finish='FLORAL_BOTANICAL'] .iv-stationery-frame {
+  border-width: 1px 0;
+}
+.iv-stationery[data-finish='FLORAL_BOTANICAL'] .iv-stationery-frame::before,
+.iv-stationery[data-finish='FLORAL_BOTANICAL'] .iv-stationery-frame::after {
+  content: '';
+  position: absolute;
+  width: 42px;
+  height: 24px;
+  border-bottom: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.65;
+}
+.iv-stationery[data-finish='FLORAL_BOTANICAL'] .iv-stationery-frame::before {
+  top: 3px;
+  left: 3px;
+  transform: rotate(-35deg);
+}
+.iv-stationery[data-finish='FLORAL_BOTANICAL'] .iv-stationery-frame::after {
+  bottom: 3px;
+  right: 3px;
+  transform: rotate(145deg);
+}
+.iv-stationery[data-finish='MODERN_BOLD'] .iv-stationery-frame {
+  border-width: 3px 0 1px;
+}
+.iv-stationery-date {
+  border-block: 1px solid;
+  font-variant-numeric: tabular-nums;
+}
+.iv-engraved-divider {
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  position: relative;
+}
+.iv-engraved-divider::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 3px);
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+/* STEP36: layered stationery finishes; procedural, not photographic. */
+.iv-envelope {
+  background-color: #e2d6c3;
+  box-shadow:
+    0 2px 4px #30271d24,
+    0 18px 35px #30271d38,
+    inset 0 0 0 1px #8e77532e;
+}
+.iv-flap {
+  background-color: #d6c6ad;
+  filter: drop-shadow(0 1px 2px #4d392f40);
+}
+.iv-paper {
+  background-color: #faf7ef;
+  border: 1px solid #c9bda655;
+  border-bottom: 2px solid #d5c9b5;
+  box-shadow:
+    0 2px 3px #493b301a,
+    0 7px 16px #493b3026;
+}
+.iv-vellum {
+  background: linear-gradient(115deg, #f8f4e8bd, #f8f4e88c);
+  border: 1px solid #fff8;
+  backdrop-filter: blur(0.65px);
+}
+.iv-ribbon {
+  background-image:
+    repeating-linear-gradient(90deg, #fff0 0 2px, #ffffff09 2px 3px),
+    linear-gradient(180deg, #66343e, #925b64 35%, #81505a 65%, #60323c);
+  border-block: 1px solid #ffffff20;
+  box-shadow: 0 2px 4px #0003;
+}
+.iv-seal:empty::before {
+  background: radial-gradient(ellipse at 34% 26%, #b58a61, #916340 70%, #805338);
+  box-shadow:
+    0 2px 4px #0004,
+    inset 0 0 0 3px #a77a52;
+}
+
+/* STEP44: shared mobile toolbar geometry. */
+@media (max-width: 1023px) {
+  .studio-mobile-nav {
+    min-height: calc(4rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .studio-mobile-sheet {
+    bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+    max-height: min(60dvh, calc(100dvh - 5rem - env(safe-area-inset-bottom, 0px)));
+  }
+  .studio-mobile-body {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .studio-mobile-sheet input:not([type='checkbox']):not([type='range']),
+  .studio-mobile-sheet textarea,
+  .studio-mobile-sheet select {
+    font-size: 16px;
+  }
+}
+
+.atelier {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 18% 20%, #42685a, transparent 58%),
+    linear-gradient(125deg, #183e32, #0e2b23);
+  color: var(--color-paper);
+  border-radius: 24px;
+  padding: 32px 6%;
+  gap: 24px 5%;
+  overflow: hidden;
+}
+.atelier .intro {
+  align-self: end;
+}
+.atelier h1 {
+  font-size: clamp(38px, 4.4vw, 67px);
+  line-height: 1.45;
+  font-weight: 800;
+}
+.atelier em {
+  font-style: normal;
+  color: #e8c98e;
+}
+.atelier .intro p {
+  font-size: 17px;
+  line-height: 2;
+  max-width: 38ch;
+  color: var(--color-parchment);
+  margin-top: 12px;
+}
+.atelier .sample {
+  grid-area: 1/2/3/3;
+  min-width: 0;
+}
+.atelier .still {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 26px 0;
+  isolation: isolate;
+}
+.atelier .sheet {
+  display: flex;
+  justify-content: center;
+  width: min(100%, 316px);
+  transform: rotate(-4deg);
+  filter: drop-shadow(3px 14px 14px #061b16aa);
+}
+.atelier .sleeve {
+  position: absolute;
+  width: min(78%, 330px);
+  aspect-ratio: 0.8;
+  transform: rotate(11deg);
+  background: linear-gradient(140deg, #d9bc8b, #a38050);
+  box-shadow:
+    0 12px 30px #04171080,
+    inset 0 0 0 1px #eedbb4;
+  z-index: -1;
+}
+.atelier .sleeve:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, #eed9b6, #b5915a);
+  clip-path: polygon(0 0, 100% 0, 50% 55%);
+}
+.atelier .picker,
+.atelier .actions,
+.atelier button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.atelier .picker {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 15px;
+}
+.atelier .picker span {
+  flex: 1;
+  max-width: 250px;
+}
+.atelier small {
+  display: block;
+  color: #ecd5aa;
+  font-size: 14px;
+  margin-top: 3px;
+}
+.atelier .picker button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff50;
+  border-radius: 50%;
+}
+.atelier .choices {
+  align-self: start;
+  display: grid;
+  gap: 22px;
+}
+.atelier .actions {
+  justify-content: flex-start;
+}
+.atelier .actions button {
+  min-height: 50px;
+  border: 1px solid #ffffff70;
+  border-radius: 10px;
+  padding: 0 20px;
+  font-weight: 700;
+}
+.atelier .actions button:first-child {
+  background: #efd198;
+  color: var(--color-ink);
+  border-color: transparent;
+}
+.atelier button:hover {
+  background-color: #ffffff20;
+}
+.atelier button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+@media (max-width: 850px) {
+  .atelier {
+    display: flex;
+    flex-direction: column;
+    padding: 22px 12px;
+    gap: 12px;
+    text-align: center;
+  }
+  .atelier h1 {
+    font-size: clamp(22px, 6vw, 32px);
+  }
+  .atelier br {
+    display: none;
+  }
+  .atelier .intro,
+  .atelier .choices {
+    align-self: center;
+  }
+  .atelier .intro p {
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 7px auto 0;
+  }
+  .atelier .sample,
+  .atelier .choices {
+    width: 100%;
+    max-width: 390px;
+  }
+  .atelier .still {
+    padding: 14px 0;
+  }
+  .atelier .sheet {
+    width: clamp(160px, 24svh, 240px);
+  }
+  .atelier .sleeve {
+    width: clamp(154px, 23svh, 230px);
+  }
+  .atelier .picker {
+    margin-top: 5px;
+    font-size: 14px;
+  }
+  .atelier .actions button {
+    padding: 0 5px;
+    font-size: 14px;
+    flex: 1;
+    gap: 4px;
+  }
+  .atelier .choices {
+    gap: 12px;
+  }
+  .atelier .choices > div {
+    justify-content: center;
+  }
+}
+
+.studio-frame {
+  max-width: 1600px;
+  margin: auto;
+}
+.studio-frame button,
+.studio-frame summary {
+  cursor: pointer;
+}
+.studio-frame button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.studio-frame :is(button, summary, select):focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+.studio-bar,
+.studio-zoom,
+.studio-commands,
+.studio-info,
+.studio-more > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.studio-bar {
+  padding: 8px 16px;
+  flex-wrap: wrap;
+  background: #141916;
+}
+.studio-zoom button,
+.studio-bar summary,
+.studio-more button,
+.studio-info button {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+.studio-commands {
+  margin-inline-start: auto;
+}
+.studio-bar summary {
+  font-size: 13px;
+  line-height: 44px;
+  padding-inline: 9px;
+  color: var(--color-parchment);
+}
+.studio-more {
+  position: relative;
+}
+.studio-more > div {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 100%;
+  z-index: 25;
+  background: #212923;
+  width: 260px;
+  padding: 12px;
+  box-shadow: 0 12px 30px #0006;
+  border: 1px solid #ffffff25;
+  border-radius: 12px;
+  flex-direction: column;
+}
+.studio-info {
+  font-size: 13px;
+  color: var(--color-parchment);
+  padding: 4px 16px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #ffffff17;
+}
+.studio-info button {
+  font-size: 13px;
+}
+.studio-info [role='status']:empty {
+  display: none;
+}
+.studio-surface {
+  background: radial-gradient(ellipse at 50% 25%, #37443e, #141c19 85%);
+}
+.studio-surface > div:has(> [data-testid]) {
+  background: transparent;
+  padding: 0;
+  border: none;
+  box-shadow: 0 12px 26px #0006;
+}
+.studio-mobile-nav button[aria-pressed='true'] {
+  background: #e8c989;
+  color: var(--color-ink);
+}
+@media (max-width: 1023px) {
+  .studio-bar {
+    padding: 4px 10px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px;
+  }
+  .studio-zoom {
+    grid-column: 1/-1;
+    justify-content: center;
+  }
+  .studio-zoom button {
+    padding: 4px 8px;
+  }
+  .studio-commands {
+    margin: 0;
+  }
+  .studio-commands button {
+    padding-inline: 8px;
+    flex: 1;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .studio-info {
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 2px 12px;
+  }
+  .studio-info button {
+    min-height: 44px;
+  }
+  .studio-mobile-nav button {
+    flex: 1;
+    padding-inline: 3px;
+  }
+  .studio-mobile-sheet button {
+    min-height: 44px;
+  }
+  .studio-mobile-sheet > button:first-child {
+    position: sticky;
+    top: 0;
+    background: #222b26;
+    z-index: 2;
+  }
+  .studio-surface textarea {
+    font-size: 16px;
+  }
+}
+
+/* Folded stationery and pressed wax */
+.iv-envelope {
+  isolation: isolate;
+  background-color: #cdbb9e;
+  box-shadow:
+    0 1px 0 #fffa inset,
+    0 2px 0 #967f5c,
+    0 6px 9px #0005,
+    0 24px 44px #0005;
+  padding: 22px 18px 78px;
+  min-height: 365px;
+}
+.iv-envelope:before,
+.iv-pocket,
+.iv-hinge,
+.iv-flap,
+.iv-pocket:before,
+.iv-pocket:after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+}
+.iv-envelope:before {
+  background:
+    linear-gradient(145deg, #45322155, transparent 58%),
+    linear-gradient(38deg, #f9eacf, transparent 50%);
+}
+.iv-pocket {
+  filter: drop-shadow(0 -1px 2px #4e391c55);
+  background: linear-gradient(90deg, #f1e4ce, #c8b698);
+  clip-path: polygon(0 3%, 50% 50%, 100% 3%, 100% 100%, 0 100%);
+}
+.iv-pocket:before {
+  background: linear-gradient(140deg, #d9caaf, #f4ebdc 48%, #ddceb4);
+  clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+}
+.iv-pocket:after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.48 .9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+.iv-hinge {
+  height: 55%;
+  transform-origin: top;
+  z-index: 20;
+  filter: drop-shadow(0 2px 1px #58391a66) drop-shadow(0 8px 7px #422b1838);
+}
+.iv-hinge .iv-flap {
+  clip-path: polygon(0 0, 100% 0, 100% 9%, 52% 99%, 50% 100%, 48% 99%, 0 9%);
+  background-color: #f0e5d1;
+  box-shadow:
+    inset 0 1px 1px white,
+    inset 0 -25px 65px #8f6c3738;
+  filter: none;
+  padding: 17px 12%;
+  color: #60482f;
+  font-size: 13px;
+  line-height: 1.9;
+}
+.iv-hinge .iv-flap:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #b39155;
+  clip-path: polygon(0 4%, 50% 97%, 100% 4%, 100% 4.7%, 50% 97.7%, 0 4.7%);
+}
+.iv-fastener {
+  position: absolute;
+  z-index: 30;
+  top: 51%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+.iv-fastener > span {
+  position: absolute;
+  top: 100%;
+  white-space: nowrap;
+  color: #503b24;
+  font-size: 13px;
+}
+.iv-seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 134px;
+  height: 134px;
+  cursor: pointer;
+  border-radius: 50%;
+  filter: drop-shadow(1px 3px 2px #361e0966) drop-shadow(2px 8px 7px #32190830);
+}
+.iv-seal canvas {
+  position: absolute;
+  width: 100% !important;
+  height: 100% !important;
+}
+.iv-seal:focus-visible {
+  outline: 2px solid #443623;
+  outline-offset: 1px;
+}
+.iv-seal:empty:before {
+  width: 93px;
+  height: 91px;
+  border-radius: 48% 52% 46% 54% / 52% 47% 53% 48%;
+  background:
+    radial-gradient(ellipse, #0001 53%, #240d0066 56%, #fff5 59%, #fff1 63%, #2d11004d 68%),
+    conic-gradient(from 25deg, #0002, #fff4, #0004, #fff2, #0002, #fff5, #0002), var(--wax, #b78449);
+  box-shadow:
+    inset 2px 2px 2px #fff7,
+    inset -2px -3px 4px #24090088,
+    0 2px 0 #55310e;
+}
+.iv-seal:after {
+  content: attr(data-stamp);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  border: 1px solid #ffe6aa90;
+  box-shadow:
+    0 1px 1px #43210585,
+    inset 0 1px 1px #43210580;
+  color: #fff0c6;
+  text-shadow:
+    0 1px 2px #271105,
+    0 -1px 1px #462505;
+  font:
+    600 16px Georgia,
+    Vazirmatn,
+    serif;
+  transform: rotate(-8deg);
+}
+.iv-envelope[data-phase='1'] .iv-seal:after {
+  content: '';
+  border: none;
+  box-shadow: none;
+  background: #573718;
+  width: 5px;
+  height: 86px;
+  clip-path: polygon(32% 0, 100% 40%, 50% 58%, 85% 100%, 0 62%, 60% 41%);
+}
+.iv-envelope[data-phase='open'] .iv-fastener {
+  top: auto;
+  bottom: 15px;
+  transform: translateX(-50%);
+}
+.iv-envelope[data-phase='open'] .iv-seal {
+  height: 46px;
+  width: 152px;
+  background: #433420;
+  color: #fff6e2;
+  border-radius: 24px;
+  font-size: 14px;
+  filter: none;
+}
+.iv-envelope[data-phase='open'] .iv-seal:before,
+.iv-envelope[data-phase='open'] .iv-seal canvas {
+  display: none !important;
+}
+.iv-envelope[data-phase='open'] .iv-seal:after {
+  content: 'ادامه دعوت‌نامه';
+  width: auto;
+  height: auto;
+  transform: none;
+  border: 0;
+  box-shadow: none;
+  font: inherit;
+}
+.iv-envelope .iv-paper {
+  margin-top: 42px;
+  box-shadow:
+    0 6px 15px #472b1740,
+    inset 0 0 0 6px #fff9,
+    inset 0 0 0 7px #bca57780;
+}
+
+.iv-copy span,
+.iv-stationery-date,
+.iv-readable p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  unicode-bidi: plaintext;
+}
+.iv-copy span {
+  text-wrap: pretty;
+}
+.iv-guest-card {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.iv-reading-switch {
+  min-height: 44px;
+  padding: 6px 20px;
+  border: 1px solid var(--color-gold);
+  border-radius: 24px;
+  color: var(--color-paper);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 15px;
+}
+.iv-reading-switch:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.iv-readable {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  text-align: center;
+  width: 100%;
+  max-width: 32rem;
+  border-radius: 12px;
+  padding: clamp(16px, 5vw, 36px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  line-height: 1.9;
+  font-size: 1.125rem;
+}
+.iv-readable .iv-headline {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.6;
+  color: #184434;
+}
+.iv-readable .iv-when {
+  border-block: 1px solid #bba67e;
+  padding: 12px 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .iv-viewer {
+    padding-inline: 8px;
+  }
+  .iv-viewer .iv-guest-card {
+    width: calc(100% + 24px);
+  }
+}
+
+.host-home {
+  overflow-wrap: anywhere;
+  line-height: 1.9;
+}
+.host-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.host-home :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 13px;
+  border: 1px solid #1e4d3b38;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.host-home :is(button, a) svg {
+  width: 17px;
+  height: 17px;
+}
+.host-home header button {
+  border-color: #ffffff75;
+}
+.host-home header a {
+  background: #efd198;
+  color: var(--color-ink);
+}
+.host-home article a:first-child,
+.host-home [aria-expanded='true'] {
+  background: var(--color-forest);
+  color: white;
+}
+.host-home :is(a, button):hover {
+  box-shadow: 0 0 0 2px var(--color-gold);
+}
+.host-home :focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .host-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .host-home :is(a, button) {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+}
+
+.iv-playback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 28rem;
+  width: 100%;
+  margin: 8px auto 0;
+}
+.iv-playback progress {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  accent-color: var(--color-gold);
+}
+.iv-playback button {
+  padding: 0 16px;
+  border: 1px solid #ffffff50;
+  border-radius: 20px;
+  font-size: 14px;
+}
+.iv-viewer button {
+  min-height: 44px;
+}
+.iv-viewer :is(button, select):focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .iv-seal:active {
+    scale: 0.96;
+  }
+  .iv-seal {
+    transition: scale 0.16s ease-out;
+  }
+}
+/* Step 62 */
+.print-display,
+.iv-viewer,
+.atelier .sample {
+  --stock: #e5d3b2;
+  --shade: #a38b67;
+  --ink: #49331e;
+}
+[data-style='PERSIAN_TERMEH_ARCH'],
+.sample[data-finish='PERSIAN_ARCH'],
+.print-display[data-finish='PERSIAN_ARCH'] {
+  --stock: #24574c;
+  --shade: #092f29;
+  --ink: #f4dfae;
+}
+[data-style='MODERN_ARCH_POCKET'],
+.sample[data-finish='MINIMAL_HAIRLINE'],
+.print-display[data-finish='MINIMAL_HAIRLINE'] {
+  --stock: #f7f4eb;
+  --shade: #c1bdb5;
+  --ink: #493d32;
+}
+[data-style='BOTANICAL_VELLUM_GATE'],
+.sample[data-finish='FLORAL_BOTANICAL'],
+.print-display[data-finish='FLORAL_BOTANICAL'] {
+  --stock: #ecd5cb;
+  --shade: #b98276;
+  --ink: #582c27;
+}
+[data-style='SILK_RIBBON_TIE'],
+.sample[data-finish='MODERN_BOLD'],
+.print-display[data-finish='MODERN_BOLD'] {
+  --stock: #46434a;
+  --shade: #19181e;
+  --ink: #f1dfbf;
+}
+.print-display {
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 30px 0;
+  border-radius: 12px;
+  background: linear-gradient(128deg, #fff5, transparent 35%, #20150726), var(--stock);
+}
+.print-display .iv-stationery {
+  box-shadow:
+    2px 3px 3px #24180433,
+    9px 15px 20px #21150538;
+}
+.atelier .sleeve,
+.iv-viewer .iv-pocket {
+  background: linear-gradient(125deg, var(--stock), var(--shade));
+}
+.atelier .sleeve:before,
+.iv-viewer .iv-pocket:before {
+  background: linear-gradient(155deg, var(--shade), var(--stock) 70%);
+}
+.iv-viewer {
+  background: radial-gradient(
+    ellipse at 38% 30%,
+    color-mix(in srgb, var(--shade) 40%, #23211e),
+    #151512 85%
+  );
+}
+.iv-viewer .iv-envelope {
+  overflow: visible;
+  background-color: var(--shade);
+  padding: 0;
+  min-height: 0;
+  aspect-ratio: 1.28;
+  margin: 64px auto 18px;
+}
+.iv-viewer .iv-pocket {
+  z-index: 15;
+}
+.iv-viewer .iv-hinge .iv-flap {
+  background-color: var(--stock);
+  color: var(--ink);
+  font:
+    clamp(17px, 4.6vw, 23px)/1.4 Amiri,
+    serif;
+  padding: 5% 13%;
+  overflow: hidden;
+}
+.iv-flap span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.iv-viewer .iv-fastener > span {
+  color: var(--ink);
+  font-weight: 500;
+  top: 93%;
+}
+.iv-viewer .iv-envelope .iv-paper {
+  position: absolute;
+  inset: 5% 10% 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: none;
+}
+.iv-viewer .iv-paper .iv-stationery {
+  flex: none;
+}
+.iv-viewer .iv-envelope[data-phase='open'] .iv-fastener {
+  bottom: 4%;
+}
+.iv-viewer .iv-envelope[data-phase='open'] .iv-seal {
+  background: transparent;
+  color: var(--ink);
+}
+.iv-viewer .iv-envelope[data-phase='open'] .iv-seal:after {
+  color: inherit;
+  text-shadow: none;
+}
+.iv-viewer[data-style='BOTANICAL_VELLUM_GATE'] .iv-hinge {
+  height: 100%;
+  transform-origin: left;
+}
+.iv-viewer[data-style='BOTANICAL_VELLUM_GATE'] .iv-flap {
+  clip-path: polygon(0 0, 100% 0, 82% 50%, 100% 100%, 0 100%);
+  background-image: url('./assets/stationery/floral.svg');
+  background-size: cover;
+}
+.iv-viewer[data-style='BOTANICAL_VELLUM_GATE'] .iv-flap:after,
+.iv-viewer[data-style='MODERN_ARCH_POCKET'] .iv-flap:after {
+  display: none;
+}
+.iv-viewer[data-style='MODERN_ARCH_POCKET'] .iv-flap {
+  clip-path: ellipse(68% 97% at 50% 0);
+}
+.iv-viewer[data-style='PERSIAN_TERMEH_ARCH'] .iv-flap {
+  clip-path: polygon(0 0, 100% 0, 100% 34%, 80% 47%, 64% 67%, 50% 100%, 36% 67%, 20% 47%, 0 34%);
+}
+.iv-viewer[data-style='SILK_RIBBON_TIE'] .iv-envelope:not([data-phase='open']):after {
+  content: '';
+  position: absolute;
+  inset: 44% 0 auto;
+  height: 14%;
+  background: linear-gradient(#703340, #bd7b80 26%, #823a4a 70%, #512235);
+  box-shadow: 0 3px 5px #0005;
+  z-index: 22;
+}
+@media (max-width: 500px) {
+  .iv-viewer .iv-fastener > span {
+    font-size: 12px;
+    top: 87%;
+  }
+  .iv-viewer .iv-envelope {
+    aspect-ratio: 1.14;
+  }
+  .iv-viewer .iv-hinge .iv-flap {
+    font-size: 17px;
+  }
+}
+.iv-viewer[data-style='BOTANICAL_VELLUM_GATE'] .iv-flap {
+  padding-top: 16%;
+}
+.iv-viewer .inv-top {
+  padding-bottom: 8px;
+  gap: 4px;
+}
+.iv-viewer .inv-top > div:first-child > div {
+  display: none;
+}
+.iv-viewer .inv-top button {
+  background: transparent;
+  border: none;
+  color: #fff;
+}
+.iv-viewer .inv-top button:hover {
+  background: #ffffff13;
+}
+.iv-viewer .iv-playback[style*='hidden'] {
+  height: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.iv-viewer .iv-reading-switch {
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.iv-viewer .iv-guest-card {
+  gap: 4px;
+}
+.paper-scene.iv-viewer,
+.print-display {
+  background: #e4d9c8 url('./assets/stationery/desk.webp') center/cover;
+  color: #36291e;
+}
+.paper-scene.iv-viewer {
+  min-height: min(850px, 93svh);
+  isolation: isolate;
+  border: 0;
+}
+.paper-scene .inv-top,
+.paper-scene .iv-playback,
+.paper-scene .iv-reading-switch,
+.paper-scene > div:last-child > div:first-child > button {
+  background: #fffaf0db;
+  color: #382d22;
+  border: 1px solid #fff9;
+  border-radius: 20px;
+  box-shadow: 0 2px 10px #48351b12;
+  padding: 0 12px;
+}
+.paper-scene .inv-top {
+  align-self: center;
+  justify-content: center;
+  column-gap: 18px;
+}
+.paper-scene .inv-top strong,
+.paper-scene .inv-top button,
+.paper-scene .iv-playback button {
+  color: #382d22;
+}
+.paper-scene .iv-playback {
+  position: absolute;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(78%, 340px);
+}
+.paper-scene .iv-envelope {
+  margin: 0;
+  aspect-ratio: 1.38;
+  box-shadow:
+    0 1px 1px #fffa inset,
+    0 2px 0 var(--shade),
+    1px 4px 4px #32190645,
+    9px 16px 21px #32190640,
+    19px 30px 45px #32190620;
+  perspective: 1200px;
+}
+.paper-scene .iv-hinge {
+  transform-style: preserve-3d;
+  filter: none;
+}
+.paper-scene .iv-hinge .iv-flap {
+  backface-visibility: hidden;
+  filter: drop-shadow(0 3px 4px #38261255);
+  background-image:
+    linear-gradient(130deg, #fff3, transparent 58%, #38231020),
+    url('./assets/stationery/fibre.webp');
+  background-blend-mode: normal, soft-light;
+  background-size: auto, 310px;
+}
+.paper-scene .iv-hinge .lining {
+  transform: rotateX(180deg);
+  background-color: var(--shade);
+  background-image: url('./assets/stationery/fibre.webp');
+  background-size: 230px;
+  background-blend-mode: soft-light;
+  clip-path: polygon(0 100%, 100% 100%, 100% 91%, 50% 0, 0 91%);
+}
+.paper-scene[data-style='BOTANICAL_VELLUM_GATE'] .iv-hinge .lining {
+  transform: rotateY(180deg);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 18% 50%);
+}
+.paper-scene .iv-hinge .lining:after {
+  display: none;
+}
+.paper-scene .iv-pocket:after,
+.iv-stationery:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('./assets/stationery/fibre.webp') center/300px;
+  opacity: 0.29;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+.iv-stationery:after {
+  mix-blend-mode: multiply;
+  opacity: 0.095;
+  box-shadow: inset 0 0 28px #5c371b44;
+}
+.iv-stationery {
+  box-shadow:
+    1px 2px 1px #997d5c,
+    2px 5px 5px #361d0c30,
+    12px 24px 30px #33180238;
+}
+.paper-scene .iv-fastener {
+  top: 52%;
+  width: 26%;
+  aspect-ratio: 1;
+}
+.paper-scene .iv-fastener .iv-seal {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 2px 1px #29160279) drop-shadow(3px 6px 5px #32160948);
+}
+.paper-scene .iv-seal:after,
+.paper-scene .iv-envelope[data-phase='open'] .iv-fastener {
+  display: none;
+}
+.paper-scene .stamp-face {
+  position: absolute;
+  inset: 0;
+  background: url('./assets/stationery/wax.webp') center/contain no-repeat;
+}
+.paper-scene .iv-fastener > span {
+  top: 112%;
+  font-size: 12px;
+}
+.paper-scene .iv-envelope:not([data-phase='0']) .iv-fastener {
+  pointer-events: none;
+}
+.paper-scene .iv-envelope .iv-paper {
+  inset: 3% auto auto 50%;
+  width: 52%;
+  margin-left: -26%;
+  aspect-ratio: 520/720;
+  overflow: visible;
+}
+.paper-scene .iv-envelope .iv-paper .iv-stationery {
+  box-shadow:
+    inset 0 1px 0 #fff8,
+    1px 1px 0 #ad9777,
+    1px 2px 0 #887357,
+    0 2px 4px #25190238,
+    4px 10px 19px #25190233;
+}
+.paper-scene .iv-envelope[data-scene='6']:after {
+  display: none;
+}
+.paper-scene .iv-guest-card {
+  gap: 16px;
+}
+.paper-scene .iv-reading-switch {
+  order: 2;
+  text-decoration: none;
+}
+.paper-scene .iv-guest-card .iv-stationery {
+  will-change: transform;
+}
+.paper-scene[data-style='BOTANICAL_VELLUM_GATE'] .iv-hinge .iv-flap:not(.lining) {
+  background-image: url('./assets/stationery/rose.webp'), url('./assets/stationery/fibre.webp');
+  background-repeat: no-repeat, repeat;
+  background-size:
+    32% auto,
+    300px;
+  background-blend-mode: normal, soft-light;
+}
+.paper-scene .iv-envelope .iv-paper {
+  padding: 0;
+  border: 0;
+}
+.paper-scene .iv-envelope .iv-paper > .iv-stationery {
+  margin: 0 auto;
+}
+.paper-scene .iv-envelope .iv-hinge .iv-flap:not(.lining) {
+  text-shadow: 0 1px 0 #ffffff25;
+}
+.paper-scene .iv-envelope .iv-hinge .iv-flap span {
+  max-width: 100%;
+  margin: auto;
+}
+.paper-scene .iv-envelope[data-phase='0'] .iv-hinge {
+  filter: drop-shadow(0 1px 1px #38261275) drop-shadow(0 5px 6px #38261224);
+}
+.paper-scene .iv-envelope[data-phase='0'] .lining {
+  visibility: hidden;
+}
+.paper-scene .iv-playback button {
+  background: transparent;
+}
+.paper-scene .iv-envelope .iv-fastener > span {
+  font-size: clamp(11px, 3vw, 13px);
+}
+/* Step 64: stable control bar, paper edges and foil lining */
+.paper-scene .inv-top {
+  max-width: 100%;
+  position: relative;
+  z-index: 42;
+  gap: 6px;
+  padding: 0 10px;
+}
+.paper-scene .inv-top > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.paper-scene .inv-top > div:last-child {
+  gap: 2px;
+}
+.paper-scene .inv-top button {
+  min-width: 44px;
+}
+.paper-scene .inv-top button:hover,
+.paper-scene .iv-reading-switch:hover {
+  background: #79552712;
+}
+.paper-scene .iv-playback progress {
+  appearance: none;
+  border: 0;
+  height: 3px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #d8cab4;
+}
+.paper-scene .iv-playback progress::-webkit-progress-bar {
+  background: #d8cab4;
+}
+.paper-scene .iv-playback progress::-webkit-progress-value {
+  background: #876034;
+}
+.paper-scene .iv-playback progress::-moz-progress-bar {
+  background: #876034;
+}
+.paper-scene .iv-hinge .lining:after {
+  display: block;
+  position: absolute;
+  inset: 0;
+  clip-path: none;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 11px, #f6dfae47 11px 12px),
+    repeating-linear-gradient(-45deg, transparent 0 11px, #f6dfae47 11px 12px);
+  border-bottom: 3px double #f5d894;
+}
+.paper-scene .iv-hinge .lining {
+  box-shadow: inset 0 -12px 19px #311b0d42;
+}
+.paper-scene .iv-pocket {
+  background-image:
+    linear-gradient(90deg, transparent 48%, #381f101c 50%, transparent 52%),
+    linear-gradient(125deg, var(--stock), var(--shade));
+}
+.paper-scene .iv-pocket:before {
+  background: linear-gradient(155deg, var(--shade), var(--stock) 73%);
+  box-shadow: inset 0 -1px 2px #fff8;
+}
+.paper-scene .iv-envelope .iv-seal {
+  transition: filter 0.25s;
+}
+.paper-scene .iv-envelope .iv-seal:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.paper-scene .iv-seal .stamp-face {
+  transition: transform 0.22s;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .paper-scene .iv-seal:hover .stamp-face {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+}
+.paper-scene .iv-envelope .iv-fastener > span {
+  top: 109%;
+}
+.paper-scene > div:last-child {
+  position: relative;
+  z-index: 41;
+}
+.paper-scene .iv-guest-card .iv-stationery {
+  will-change: auto;
+}
+@media (max-width: 380px) {
+  .paper-scene .inv-top button:first-child span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* Directional light, layered stock and pressure response */
+.paper-scene .iv-envelope,
+.paper-scene .iv-guest-card .iv-stationery {
+  rotate: 0deg;
+  transition:
+    rotate 0.45s ease,
+    box-shadow 0.4s ease;
+  box-shadow:
+    inset 0 1px 0 #fff8,
+    1px 1px 0 #ad9777,
+    1px 2px 0 #887357,
+    1px 4px 5px #34221836,
+    8px 17px 27px #37230b40;
+}
+.paper-scene .iv-envelope[data-held],
+.paper-scene .iv-guest-card[data-held] .iv-stationery {
+  rotate: var(--tilt, 0deg) !important;
+  transition-duration: 0.12s;
+  box-shadow:
+    inset 0 1px 0 #fff8,
+    1px 1px 0 #ad9777,
+    1px 2px 0 #887357,
+    calc(var(--cast) * 0.3) calc(var(--drop) * 0.25) 6px #3422182b,
+    var(--cast) var(--drop) 29px #37230b50;
+}
+.paper-scene .iv-envelope[data-scene='0'],
+.paper-scene .iv-guest-card .iv-stationery {
+  transform-style: flat;
+  touch-action: pan-y pinch-zoom;
+}
+.paper-scene .iv-envelope[data-scene='0'] .iv-hinge .iv-flap:not(.lining):before,
+.iv-guest-card .iv-stationery:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background:
+    radial-gradient(ellipse at var(--lx, 22%) var(--ly, 10%), #fff9df38, transparent 58%),
+    linear-gradient(127deg, #fff1, transparent 55%, #3e200612);
+  mix-blend-mode: soft-light;
+}
+.paper-scene .iv-pocket:before {
+  background:
+    linear-gradient(150deg, #fff2, transparent 55%, #2314021c),
+    url('./assets/stationery/fibre.webp') center/210px,
+    linear-gradient(125deg, var(--stock), color-mix(in srgb, var(--stock) 75%, var(--shade)));
+  background-blend-mode: normal, soft-light, normal;
+}
+.paper-scene .fold-lip {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  clip-path: polygon(0 100%, 50% 44%, 100% 100%, 100% 99%, 50% 43%, 0 99%);
+  background: linear-gradient(90deg, #fffc, #fff5 49%, #30190455 51%, #3019041f);
+}
+.paper-scene .iv-pocket:after {
+  mix-blend-mode: multiply;
+  background-size: 325px;
+  opacity: 0.13;
+}
+.paper-scene .iv-envelope[data-phase='0'] .iv-hinge {
+  filter: drop-shadow(0 1px 1px #311b0999) drop-shadow(2px 6px 5px #38261236);
+}
+.paper-scene .iv-envelope .iv-fastener {
+  width: 24%;
+  top: 51%;
+}
+.paper-scene .iv-fastener .stamp-face:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--lx, 26%) var(--ly, 20%), #fff9c3aa, transparent 52%);
+  mask: url('./assets/stationery/wax.webp') center/contain no-repeat;
+  mix-blend-mode: overlay;
+}
+.paper-scene .iv-envelope .open-note {
+  position: absolute;
+  top: calc(100% + 28px);
+  color: #39291a;
+  background: #fffaf0db;
+  box-shadow: 0 2px 9px #29160214;
+  border-radius: 22px;
+  padding: 7px 17px;
+  white-space: nowrap;
+  font-size: 13px;
+  pointer-events: none;
+}
+.paper-scene[data-style='BOTANICAL_VELLUM_GATE'] .stamp-face {
+  filter: hue-rotate(-30deg) saturate(0.64) brightness(1.13);
+}
+.paper-scene[data-style='MODERN_ARCH_POCKET'] .stamp-face {
+  filter: grayscale(0.83) sepia(0.24) brightness(1.24);
+}
+.paper-scene[data-style='PERSIAN_TERMEH_ARCH'] .stamp-face {
+  filter: saturate(1.23) brightness(1.12);
+}
+.paper-scene[data-style='SILK_RIBBON_TIE'] .stamp-face {
+  filter: sepia(0.4) brightness(1.18);
+}
+.paper-scene[data-style='PERSIAN_TERMEH_ARCH'] .iv-hinge .lining:after {
+  background: url('./assets/stationery/emerald.svg') center 32%/100% auto;
+  opacity: 0.93;
+}
+.paper-scene[data-style='BOTANICAL_VELLUM_GATE'] .iv-hinge .lining:after {
+  display: block;
+  background: url('./assets/stationery/rose.webp') top right/65% auto no-repeat;
+  transform: scaleX(-1);
+}
+.paper-scene[data-style='MODERN_ARCH_POCKET'] .iv-hinge .lining:after {
+  display: block;
+  background: repeating-linear-gradient(90deg, #ffffff33 0 1px, transparent 1px 4px);
+}
+.paper-scene[data-style='SILK_RIBBON_TIE'] .iv-hinge .lining:after {
+  background: repeating-radial-gradient(
+    circle at center bottom,
+    #d8b576 0 1px,
+    transparent 1px 13px
+  );
+}
+.paper-scene .iv-envelope .iv-hinge .iv-flap span {
+  font-size: clamp(17px, 4.7vw, 25px);
+  text-shadow:
+    0 1px #fff3,
+    0 -1px #38231138;
+}
+.paper-scene .iv-guest-card .iv-copy {
+  text-shadow: 0 1px #fff2;
+}
+.paper-scene .iv-guest-card .iv-stationery-date {
+  border-block: 1px solid;
+  box-shadow: 0 1px #fff3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-scene .iv-envelope,
+  .paper-scene .iv-guest-card .iv-stationery {
+    transition: none;
+  }
+}
+.paper-scene .iv-guest-card,
+.paper-scene div:has(> .iv-envelope) {
+  perspective: 1050px;
+}
+.paper-scene .iv-envelope[data-scene='0'],
+.paper-scene .iv-guest-card .iv-stationery {
+  rotate: 0deg !important;
+}
+.paper-scene .iv-envelope[data-scene='0'][data-held],
+.paper-scene .iv-guest-card[data-held] .iv-stationery {
+  rotate: var(--tilt, 0deg) !important;
+}
+.paper-scene .iv-envelope .iv-pocket:before {
+  background-blend-mode: normal, overlay, normal;
+}
+.paper-scene .iv-envelope .iv-hinge .iv-flap:not(.lining) {
+  background-blend-mode: normal, overlay;
+}
+.paper-scene[data-style='BOTANICAL_VELLUM_GATE'] .iv-envelope .iv-hinge .iv-flap:not(.lining) {
+  background-blend-mode: normal, soft-light;
+}
+
+/* The pocket's own drop-shadow is clipped away, so its mouth casts onto the card here. */
+.paper-scene .iv-mouth-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  pointer-events: none;
+  filter: blur(2px);
+}
+.paper-scene .iv-mouth-shadow i {
+  position: absolute;
+  inset: 0;
+  background: #2a180847;
+  clip-path: polygon(0 3%, 50% 50%, 100% 3%, 100% 1%, 50% 47.5%, 0 1%);
+}
+
+/* The moving ribbon starts where the closed silk ribbon sits, with the same fabric. */
+.paper-scene[data-style='SILK_RIBBON_TIE'] .iv-ribbon {
+  top: 44%;
+  height: 14%;
+  translate: none;
+  border: 0;
+  background: linear-gradient(#703340, #bd7b80 26%, #823a4a 70%, #512235);
+  box-shadow: 0 3px 5px #0005;
+}
+
+/* While the flap closes, keep its lining and 3D depth until the rotation ends. */
+@media (prefers-reduced-motion: no-preference) {
+  .paper-scene .iv-envelope[data-phase='0'] .iv-hinge {
+    transition: filter 0s linear var(--close, 0.85s);
+  }
+  .paper-scene .iv-envelope[data-phase='0'] .lining {
+    transition: visibility 0s linear var(--close, 0.85s);
+  }
+}

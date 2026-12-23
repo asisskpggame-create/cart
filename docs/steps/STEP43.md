@@ -1,0 +1,2 @@
+# STEP43 — editor partial
+Added non-destructive image cover crop controls (position and 1–3x zoom), optional validated fields, editor and template renderer support. Added multi-selection batch nudge (10 px), respecting locked layers, one history entry per action. Undo/redo clears missing selection. Persistent grouping and group transforms remain unimplemented. Browser parity and full build/typecheck unverified; 2 new pure tests and 9 existing offline tests passed. TS transpile diagnostics zero for changed UI/schema files.

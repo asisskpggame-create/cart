@@ -1,0 +1,8 @@
+.eyvan-envelope-motif {
+  position:absolute; inset:3%; width:94%; height:94%; max-width:none;
+  object-fit:fill; pointer-events:none; user-select:none; z-index:1;
+}
+.eyvan-envelope-motif[data-motif='rose'] { inset:2% auto auto 2%; width:60%; height:78%; object-fit:contain; object-position:top left; }
+.eyvan-envelope-motif[data-motif='floral'] { object-fit:contain; }
+:is(.iv-pocket,.iv-flap,.eyvan-gate-front,.eyvan-gate-lining,.ep-pocket,.ep-flap,.ep-gate,.ep-open-flap,.ep-open-gate):has(> .eyvan-envelope-motif) { overflow:hidden; }
+.paper-scene .iv-envelope .iv-hinge .iv-flap:has(> .eyvan-envelope-motif) > span { position:relative; z-index:2; }

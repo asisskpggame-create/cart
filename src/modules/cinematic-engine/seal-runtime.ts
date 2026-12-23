@@ -1,0 +1,21 @@
+export {
+  ACESFilmicToneMapping,
+  BoxGeometry,
+  CircleGeometry,
+  Color,
+  CylinderGeometry,
+  DirectionalLight,
+  Group,
+  HemisphereLight,
+  Mesh,
+  MeshBasicMaterial,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  PMREMGenerator,
+  PerspectiveCamera,
+  SRGBColorSpace,
+  Scene,
+  TorusGeometry,
+  WebGLRenderer,
+} from 'three';
+export { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';

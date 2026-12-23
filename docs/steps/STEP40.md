@@ -1,0 +1,2 @@
+# STEP40 — Production QA (partial)
+Added four gateway regression tests using mocked transport, included in npm test. Node 22 native type stripping ran these and existing routes/design token tests: 7 passed, 0 failed. Full npm test and build blocked by missing dependencies: npm offline cache missing TypeScript; online registry DNS EAI_AGAIN. No live gateway, PostgreSQL, Firebase, browser or device tests performed. Release remains blocked pending full dependency install and CI verification. No production logic changed.

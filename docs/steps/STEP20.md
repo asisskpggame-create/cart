@@ -1,0 +1,2 @@
+# STEP20 — Persistent media (partial)
+Authenticated raw upload of MP3/WAV/PNG/JPEG, 20 MiB limit, UUID filenames, persistent Docker uploads volume, same-origin retrieval and image layer rendering. Audio URL is stored in project audio config and used by cinematic preview. Public media URLs are bearer-by-obscurity, not private; production requires ownership/quota, content decoding/scanning and publication-scoped access. Published project routing and restoration remain unfinished. No live build or integration tests performed.

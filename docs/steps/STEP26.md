@@ -1,0 +1,2 @@
+# STEP26 (partial)
+Guest view removes demo token picker, host publishing and audio studio, fake countdown and fabricated event data. Explicit event query selects published event; template-only routes remain previews without RSVP. Public link copy excludes personal tokens; maps uses actual venue. RSVP reports errors and prevents concurrent submissions in this view. Published project/template resolution, server deduplication, real browser/build and full localization remain pending.

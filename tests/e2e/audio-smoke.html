@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Audio controller smoke</title>
+<button id="builtin">Builtin</button><button id="uploaded">Uploaded</button><button id="pause">Pause</button><button id="resume">Resume</button><button id="stop">Stop</button>
+<script type="module">
+import {InviteAudioController} from '/src/modules/audio-engine/web-audio-synth.ts';
+const c = new InviteAudioController();
+window.audioTestErrors=[];
+const opt={volume:.7,fadeInSeconds:.2,startOffsetSeconds:1.5,onError:()=>audioTestErrors.push('playback error')};
+document.querySelector('#builtin').onclick=()=>c.startMusic('persian-santoor-serenade',opt);
+document.querySelector('#uploaded').onclick=()=>c.startMusic('persian-santoor-serenade',{...opt,customDataUrl:'/api/v1/invite/media/test.wav'});
+document.querySelector('#pause').onclick=()=>c.setPaused(true,opt.onError);
+document.querySelector('#resume').onclick=()=>c.setPaused(false,opt.onError);
+document.querySelector('#stop').onclick=()=>c.stopMusic(0);
+</script>

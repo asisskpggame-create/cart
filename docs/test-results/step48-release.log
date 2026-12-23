@@ -1,0 +1,99 @@
+
+> eyvan-invitation-platform@0.4.0 test:offline
+> node --experimental-strip-types --test src/routes.test.ts src/design-tokens.test.ts src/server/modules/payments/gateway.test.ts src/server/modules/invite/media-owner.test.ts src/features/builder/layer-tools.test.ts
+
+TAP version 13
+# (node:22903) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: brand colors are defined once, as design tokens in index.css
+ok 1 - brand colors are defined once, as design tokens in index.css
+  ---
+  duration_ms: 12.456232
+  type: 'test'
+  ...
+# Subtest: components use token utilities (bg-gold) instead of raw brand hex (bg-[\#C5A059])
+ok 2 - components use token utilities (bg-gold) instead of raw brand hex (bg-[\#C5A059])
+  ---
+  duration_ms: 110.562186
+  type: 'test'
+  ...
+# (node:22904) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cover crop and zoom
+ok 3 - cover crop and zoom
+  ---
+  duration_ms: 4.557071
+  type: 'test'
+  ...
+# Subtest: batch movement respects locks and selection
+ok 4 - batch movement respects locks and selection
+  ---
+  duration_ms: 0.382133
+  type: 'test'
+  ...
+# (node:22906) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: matchRoute
+ok 5 - matchRoute
+  ---
+  duration_ms: 3.505414
+  type: 'test'
+  ...
+# (node:22936) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: media quota, ownership, missing files and concurrent writes
+ok 6 - media quota, ownership, missing files and concurrent writes
+  ---
+  duration_ms: 150.650323
+  type: 'test'
+  ...
+# Subtest: shared directory quota serializes independent processes
+ok 7 - shared directory quota serializes independent processes
+  ---
+  duration_ms: 527.948504
+  type: 'test'
+  ...
+# (node:22947) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: authority format
+ok 8 - authority format
+  ---
+  duration_ms: 1.16091
+  type: 'test'
+  ...
+# Subtest: request converts toman to rial
+ok 9 - request converts toman to rial
+  ---
+  duration_ms: 61.807428
+  type: 'test'
+  ...
+# Subtest: verification accepts successful and previously verified payment
+ok 10 - verification accepts successful and previously verified payment
+  ---
+  duration_ms: 3.331374
+  type: 'test'
+  ...
+# Subtest: rejects invalid payment and failed verification
+ok 11 - rejects invalid payment and failed verification
+  ---
+  duration_ms: 2.090514
+  type: 'test'
+  ...
+# Subtest: rejects unsafe numeric reference IDs
+ok 12 - rejects unsafe numeric reference IDs
+  ---
+  duration_ms: 0.83395
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3593.999315
+Backup checksums and media archive verified. Database restore not tested.
+Two backup verification cases passed (fixture only).
+BLOCKED: install locked dependencies before release

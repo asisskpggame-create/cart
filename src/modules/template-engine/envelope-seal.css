@@ -1,0 +1,54 @@
+.eyvan-wax {
+  position: absolute; inset: 3%; display: grid; place-items: center;
+  border-radius: 48% 52% 43% 57% / 51% 45% 55% 49%;
+  background: radial-gradient(ellipse at 30% 20%, #fff5, transparent 53%),
+    conic-gradient(from 25deg, #0002, #fff4, #0004, #fff2, #0002), var(--seal-color);
+  box-shadow: inset 1px 2px 3px #fff5, inset -2px -3px 4px #0005, 1px 3px 4px #29160255;
+  color: var(--seal-ink); container-type: inline-size;
+  pointer-events: none;
+}
+.eyvan-wax[data-seal-shape='round'] { border-radius: 50%; }
+.eyvan-wax[data-seal-shape='square'] { border-radius: 17%; }
+.eyvan-wax-medallion {
+  position: absolute; inset: 19%; border-radius: inherit; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 30% 20%, #fff2, #0001 74%), var(--seal-color);
+  box-shadow: inset 0 1px 2px #0006, 0 1px 1px #fff6;
+  border: 1px solid #0002;
+}
+.eyvan-wax-medallion span {
+  display: block; max-width: 95%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: 12px; font-size: clamp(5px, 17cqi, 25px);
+  font-weight: 700; line-height: 1.35; text-shadow: 0 1px 1px #0003;
+}
+.eyvan-photo-wax {
+  position: absolute; inset: 0; isolation: isolate; container-type: inline-size; pointer-events: none;
+}
+.eyvan-photo-wax-image {
+  position: absolute; inset: 0; background: url('../../assets/stationery/wax.webp') center/contain no-repeat;
+}
+/* Preserve the five original template-specific photo finishes. */
+.eyvan-photo-wax[data-seal-mode='original'][data-seal-style='BOTANICAL_VELLUM_GATE'] .eyvan-photo-wax-image { filter: hue-rotate(-30deg) saturate(.64) brightness(1.13); }
+.eyvan-photo-wax[data-seal-mode='original'][data-seal-style='MODERN_ARCH_POCKET'] .eyvan-photo-wax-image { filter: grayscale(.83) sepia(.24) brightness(1.24); }
+.eyvan-photo-wax[data-seal-mode='original'][data-seal-style='PERSIAN_TERMEH_ARCH'] .eyvan-photo-wax-image { filter: saturate(1.23) brightness(1.12); }
+.eyvan-photo-wax[data-seal-mode='original'][data-seal-style='SILK_RIBBON_TIE'] .eyvan-photo-wax-image { filter: sepia(.4) brightness(1.18); }
+.eyvan-photo-wax[data-seal-mode='photo-tint'] .eyvan-photo-wax-image { filter: grayscale(1) brightness(1.2); }
+.eyvan-photo-wax-tint {
+  position: absolute; inset: 0; background: var(--seal-color);
+  mask: url('../../assets/stationery/wax.webp') center/contain no-repeat;
+  mix-blend-mode: multiply; opacity: .8;
+}
+.paper-scene .eyvan-photo-wax::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at var(--lx, 26%) var(--ly, 20%), #fff9c3aa, transparent 52%);
+  mask: url('../../assets/stationery/wax.webp') center/contain no-repeat; mix-blend-mode: overlay;
+}
+.eyvan-photo-wax-monogram {
+  position: absolute; z-index: 1; bottom: 17%; left: 18%; right: 18%;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center;
+  color: var(--seal-ink); font-size: clamp(5px, 13cqi, 20px);
+  font-weight: 700; line-height: 1.35; text-shadow: 0 1px 2px #0005, 0 -1px 1px #fff3;
+}
+.paper-scene .iv-seal :is(.eyvan-wax,.eyvan-photo-wax) { transition: transform .22s; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .paper-scene .iv-seal:hover :is(.eyvan-wax,.eyvan-photo-wax) { transform: translateY(-2px) rotate(-4deg); }
+}

@@ -1,0 +1,100 @@
+.eyvan-envelope-preview { margin: 0; width: 100%; padding: 14px 10px 12px; border-radius: 12px; background: #e4d9c8 url('../../assets/stationery/desk.webp') center/cover; color: #382d22; }
+.eyvan-envelope-preview .ep-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; align-items: end; }
+.eyvan-envelope-preview .ep-view { min-width: 0; text-align: center; }
+.eyvan-envelope-preview .ep-caption { margin: 10px 0 0; font-size: 11px; line-height: 1.5; font-weight: 600; }
+.eyvan-envelope-preview .ep-closed,.eyvan-envelope-preview .ep-open { position: relative; aspect-ratio: 1.36; width: 89%; margin: 38% auto 0; isolation: isolate; }
+.eyvan-envelope-preview .ep-closed { box-shadow: 1px 2px 0 var(--ep-shade), 4px 8px 13px #32231650; }
+.eyvan-envelope-preview .ep-open { box-shadow: 1px 2px 0 var(--ep-shade), 4px 8px 13px #32231650; width: 75%; }
+.eyvan-envelope-preview[data-shape='double'] .ep-open,.eyvan-envelope-preview[data-shape='side'] .ep-open { width: 58%; }
+.eyvan-envelope-preview .ep-pocket,.eyvan-envelope-preview .ep-flap,.eyvan-envelope-preview .ep-gate,.eyvan-envelope-preview .ep-open-flap,.eyvan-envelope-preview .ep-open-gate { position: absolute; inset: 0; background-color: var(--ep-stock); background-image: linear-gradient(130deg,#fff5,transparent 58%,#38231029),url('../../assets/stationery/fibre.webp'); background-blend-mode: soft-light; background-size: auto, 210px; }
+.eyvan-envelope-preview .ep-pocket { border: 1px solid #6d594433; border-radius: 2px; box-shadow: inset 0 1px 0 #fff8; }
+.eyvan-envelope-preview .ep-pocket::before { content: ''; position: absolute; inset: 0; background: linear-gradient(155deg,var(--ep-shade), var(--ep-stock) 73%); clip-path: polygon(0 100%,0 0,50% 62%,100% 0,100% 100%); }
+.eyvan-envelope-preview .ep-flap { clip-path: polygon(0 0,100% 0,50% 65%); filter: drop-shadow(0 2px 2px #38261250); }
+.eyvan-envelope-preview[data-envelope='MODERN_ARCH_POCKET'] .ep-flap { clip-path: ellipse(72% 64% at 50% 0); }
+.eyvan-envelope-preview[data-envelope='PERSIAN_TERMEH_ARCH'] .ep-flap { clip-path: polygon(0 0,100% 0,85% 22%,50% 66%,15% 22%); }
+.eyvan-envelope-preview .ep-seal { position:absolute; z-index: 4; width: 24%; aspect-ratio:1; top:48%; left:50%; transform: translate(-50%,-20%); }
+.eyvan-envelope-preview .ep-ribbon { display:none; position:absolute; inset: 42% 0; background: linear-gradient(#703340,#bd7b80 26%,#823a4a 70%,#512235); box-shadow: 0 2px 3px #0005; }
+.eyvan-envelope-preview[data-envelope='SILK_RIBBON_TIE'] .ep-ribbon { display:block; }
+.eyvan-envelope-preview .ep-gate,.eyvan-envelope-preview .ep-open-gate { display:none; }
+.eyvan-envelope-preview[data-shape='double'] .ep-flap,.eyvan-envelope-preview[data-shape='double'] .ep-open-flap { display:none; }
+.eyvan-envelope-preview[data-shape='double'] .ep-gate { display:block; width:50%; border:1px solid #6d594455; }
+.eyvan-envelope-preview .ep-gate.left { right:auto; }
+.eyvan-envelope-preview .ep-gate.right { left:auto; }
+.eyvan-envelope-preview[data-shape='double'] .ep-seal { top:40%; }
+.eyvan-envelope-preview[data-shape='side'] .ep-flap { clip-path: polygon(0 0,90% 50%,0 100%); }
+.eyvan-envelope-preview .ep-open-flap { inset: -62% 0 99%; background-color:var(--ep-lining); clip-path:polygon(0 100%,50% 0,100% 100%); }
+.eyvan-envelope-preview .ep-open .ep-pocket { z-index:2; clip-path: polygon(0 0,50% 44%,100% 0,100% 100%,0 100%); }
+.eyvan-envelope-preview .ep-paper { position:absolute; z-index:1; inset:-43% 12% 12%; padding: 14% 12% 0; background:var(--ep-paper); box-shadow:1px 2px 5px #38261255; transform:rotate(-3deg); }
+.eyvan-envelope-preview .ep-paper[data-folded='true']::after { content:''; position:absolute; top:40%; left:0; right:0; height:2px; background:#745f4430; box-shadow:0 1px 0 #fff8; }
+.eyvan-envelope-preview[data-shape='double'] .ep-open-gate,.eyvan-envelope-preview[data-shape='side'] .ep-open-gate.left { display:block; z-index:3; width:44%; background-color:var(--ep-lining); box-shadow:1px 1px 4px #38261233; }
+.eyvan-envelope-preview .ep-open-gate.left { inset:0 auto 0 -35%; transform:skewY(-7deg); }
+.eyvan-envelope-preview .ep-open-gate.right { inset:0 -35% 0 auto; transform:skewY(7deg); }
+.eyvan-envelope-preview[data-shape='side'] .ep-open-flap { display:none; }
+.eyvan-envelope-preview .ep-features { text-align:center; font-size:11px; margin: 8px 0 0; line-height:1.55; }
+.eyvan-envelope-preview.ep-compact { padding:8px 5px; }
+.eyvan-envelope-preview.ep-compact .ep-caption,.eyvan-envelope-preview.ep-compact .ep-features { font-size:10px; }
+.eyvan-envelope-preview[data-material='smooth'] :is(.ep-pocket,.ep-flap,.ep-gate,.ep-open-flap,.ep-open-gate) {
+  background-image: linear-gradient(130deg,#fff3,transparent 58%,#38231020); background-blend-mode: normal;
+}
+.eyvan-envelope-preview[data-material='satin'] :is(.ep-pocket,.ep-flap,.ep-gate,.ep-open-flap,.ep-open-gate) {
+  background-image: linear-gradient(125deg,#fff1 10%,#fff6 35%,transparent 55%,#0002 85%); background-blend-mode: normal;
+}
+.eyvan-envelope-preview[data-material='satin'] .ep-pocket::before {
+  background: linear-gradient(125deg,#fff1,#fff5 35%,transparent 55%,#0002 85%), linear-gradient(155deg,var(--ep-shade),var(--ep-stock) 73%);
+}
+
+/* Still-life layout: show the actual printed invitation instead of placeholder lines. */
+.eyvan-envelope-preview { padding:10px 8px; overflow:hidden; }
+.eyvan-envelope-preview .ep-pair { gap:8px; align-items:stretch; }
+.eyvan-envelope-preview .ep-view { display:flex; flex-direction:column; justify-content:space-between; }
+.eyvan-envelope-preview .ep-stage { position:relative; width:100%; aspect-ratio:1/1.05; container-type:inline-size; }
+.eyvan-envelope-preview .ep-closed,.eyvan-envelope-preview .ep-open {
+  position:absolute; left:50%; top:auto; margin:0; isolation:isolate; border-radius:2px;
+  box-shadow:0 1px 0 var(--ep-shade),1px 3px 4px #34221055,7px 11px 15px #34221045,16px 21px 24px #34221025;
+}
+.eyvan-envelope-preview .ep-closed { width:90%; bottom:14%; transform:translateX(-50%) rotate(-3deg); }
+.eyvan-envelope-preview .ep-open { width:80%; bottom:5%; transform:translateX(-50%) rotate(3deg); }
+.eyvan-envelope-preview[data-shape='double'] .ep-open,.eyvan-envelope-preview[data-shape='side'] .ep-open { width:65%; }
+.eyvan-envelope-preview .ep-caption { align-self:center; font-size:11px; margin:6px 0 0; padding:2px 9px; background:#fffaf0d9; color:#443321; border-radius:30px; }
+.eyvan-envelope-preview .ep-features { color:#38291d; background:#fffaf0b5; border-radius:10px; padding:3px; }
+.eyvan-envelope-preview .ep-paper {
+  display:block; top:auto; bottom:21%; left:10%; right:auto; width:80%; height:auto; padding:0;
+  aspect-ratio:var(--ep-card-ratio); transform:rotate(-5deg); overflow:hidden;
+  box-shadow:1px 1px 0 #ad9777,2px 3px 4px #37251155,5px 9px 13px #37251150;
+}
+.eyvan-envelope-preview .ep-paper > .iv-printed-card { margin:0; box-shadow:none; }
+.eyvan-envelope-preview .ep-paper[data-folded='true']::after { z-index:2; height:1px; top:50%; pointer-events:none; }
+.eyvan-envelope-preview .ep-host-name {
+  position:absolute; top:13%; left:12%; right:12%; z-index:3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  color:var(--ep-text); font-family:Amiri,serif; font-size:clamp(7px,5.4cqi,15px); line-height:1.55; text-shadow:0 1px #ffffff38;
+}
+.eyvan-envelope-preview[data-shape='double'] .ep-host-name { top:15%; }
+.eyvan-envelope-preview[data-shape='side'] .ep-host-name { left:3%; right:54%; top:34%; font-size:clamp(6px,3.8cqi,11px); }
+.eyvan-envelope-preview .ep-seal { width:24%; top:51%; transform:translate(-50%,-50%); }
+.eyvan-envelope-preview[data-shape='double'] .ep-seal { top:50%; }
+.eyvan-envelope-preview .ep-pocket { background-color:var(--ep-stock); }
+.eyvan-envelope-preview[data-material='linen'] .ep-pocket {
+  background-image:linear-gradient(125deg,#0002,transparent 58%,#fff3),url('../../assets/stationery/fibre.webp');
+  background-size:auto,85px; background-blend-mode:normal,soft-light;
+}
+.eyvan-envelope-preview[data-material='linen'] .ep-pocket::before {
+  background:linear-gradient(155deg,#fff3,transparent 58%,#38231020),url('../../assets/stationery/fibre.webp') center/85px,var(--ep-stock);
+  background-blend-mode:normal,soft-light,normal;
+}
+.eyvan-envelope-preview .ep-pocket::before { clip-path:polygon(0 100%,50% 49%,100% 100%); box-shadow:inset 0 -1px 0 #fff6; }
+.eyvan-envelope-preview .ep-flap { clip-path:polygon(0 0,100% 0,100% 3%,50% 54%,0 3%); }
+.eyvan-envelope-preview .ep-flap::after { position:absolute; inset:0; content:''; pointer-events:none; background:#fff5; clip-path:polygon(0 0,50% 53%,100% 0,100% 2%,50% 55%,0 2%); }
+.eyvan-envelope-preview[data-envelope='MODERN_ARCH_POCKET'] .ep-flap::after,.eyvan-envelope-preview[data-envelope='PERSIAN_TERMEH_ARCH'] .ep-flap::after,.eyvan-envelope-preview[data-shape='side'] .ep-flap::after { display:none; }
+.eyvan-envelope-preview[data-envelope='MODERN_ARCH_POCKET'] .ep-flap { clip-path:ellipse(68% 57% at 50% 0); }
+.eyvan-envelope-preview[data-envelope='PERSIAN_TERMEH_ARCH'] .ep-flap { clip-path:polygon(0 0,100% 0,100% 17%,80% 25%,64% 38%,50% 54%,36% 38%,20% 25%,0 17%); }
+.eyvan-envelope-preview[data-shape='side'] .ep-flap { clip-path:polygon(0 0,94% 50%,0 100%); }
+.eyvan-envelope-preview[data-envelope='BOTANICAL_VELLUM_GATE'][data-material='linen'] .ep-flap {
+  background-image:url('../../assets/stationery/rose.webp'),url('../../assets/stationery/fibre.webp');
+  background-repeat:no-repeat,repeat; background-size:38% auto,85px; background-blend-mode:normal,soft-light;
+}
+.eyvan-envelope-preview[data-material='linen'] :is(.ep-gate,.ep-open-flap,.ep-open-gate) { background-size:auto,85px; }
+.eyvan-envelope-preview .ep-ribbon { inset:44% 0 auto; height:14%; z-index:3; }
+.eyvan-envelope-preview .ep-open-flap { inset:-70% 0 99%; clip-path:polygon(0 100%,50% 0,100% 100%); }
+.eyvan-envelope-preview .ep-open .ep-pocket { clip-path:polygon(0 0,50% 44%,100% 0,100% 100%,0 100%); }
+.eyvan-envelope-preview .ep-open .ep-pocket::before { clip-path:polygon(0 100%,50% 44%,100% 100%); }
+.eyvan-envelope-preview.ep-compact { padding:6px 4px; }
